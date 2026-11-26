@@ -14,10 +14,11 @@ import { IterationsModule } from "./iterations/iterations.module";
 import { LibraryController } from "./library/library.controller";
 import { ProjectsModule } from "./projects/projects.module";
 import { QueuesModule } from "./queues/queues.module";
+import { SetupModule } from "./setup/setup.module";
 import { StorageModule } from "./storage/storage.module";
 
 @Module({
-  imports: [DatabaseModule, AuthModule, AiModule, QueuesModule, StorageModule, CreationsModule, EditorModule, ProjectsModule, IterationsModule],
+  imports: [DatabaseModule, AuthModule, AiModule, QueuesModule, StorageModule, CreationsModule, EditorModule, ProjectsModule, IterationsModule, SetupModule],
   controllers: [HealthController, AssetsController, BlocksController, LibraryController],
 })
 export class AppModule implements NestModule {

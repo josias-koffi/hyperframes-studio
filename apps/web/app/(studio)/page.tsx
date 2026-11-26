@@ -1,11 +1,13 @@
 import { CREATION_TYPES } from "@studio/shared/browser";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { HomeComposer } from "@/components/home/home-composer";
 import { CreationCard } from "@/components/studio/creation-card";
 import { type ProjectListItem } from "@/lib/api";
 import { loadCreations } from "@/lib/overview";
 import { serverApi } from "@/lib/server-api";
+import type { SetupStatus } from "@/lib/setup";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Accueil" };
@@ -16,7 +18,9 @@ export const metadata: Metadata = { title: "Accueil" };
  */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const query = await searchParams;
-  const [projects, creations] = await Promise.all([serverApi<ProjectListItem[]>("/projects"), loadCreations()]);
+  const [setup, projects, creations] = await Promise.all([serverApi<SetupStatus>("/setup"), serverApi<ProjectListItem[]>("/projects"), loadCreations()]);
+  // Installation neuve : rien ne peut démarrer sans assistant IA ni client. Le premier lancement s'en charge.
+  if (!setup.ready) redirect("/bienvenue");
   const recent = [...creations].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
   const type = CREATION_TYPES.find((value) => value === query.type);
 
