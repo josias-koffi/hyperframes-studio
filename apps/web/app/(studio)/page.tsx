@@ -43,7 +43,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               Tout voir →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             {recent.map((creation, index) => (
               <CreationCard key={creation.id} creation={creation} index={index} showProject />
             ))}

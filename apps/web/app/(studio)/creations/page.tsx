@@ -99,7 +99,7 @@ function Hero({ title, subtitle }: { title: string; subtitle: string }) {
             <SparklesIcon className="size-3.5" />
             Mes créations
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-serif text-4xl leading-none font-normal tracking-tight">{title}</h1>
           <p className="text-muted-foreground">{subtitle}</p>
         </div>
         <div className="relative grid grid-cols-3 gap-3">

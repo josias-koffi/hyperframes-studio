@@ -80,7 +80,7 @@ export function AppSidebar({ reviewCount, templateReviewCount, liveCount, user, 
   const menu = (items: typeof ITEMS) =>
     items.map((item) => (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.title}>
+        <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.title} className="text-muted-foreground data-active:shadow-surface">
           <Link href={item.href}>
             <item.icon />
             <span>{item.title}</span>
@@ -102,7 +102,8 @@ export function AppSidebar({ reviewCount, templateReviewCount, liveCount, user, 
 
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+      {/* À la hauteur de la barre de titre, sa bordure prolongée : une seule ligne d'un bord à l'autre. */}
+      <SidebarHeader className="h-(--header-height) shrink-0 justify-center border-b py-0">
         <SidebarMenu>
           <SidebarMenuItem className="px-1.5 py-1 group-data-[collapsible=icon]:px-0.5">
             <Brand />

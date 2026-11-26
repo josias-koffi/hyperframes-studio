@@ -1,15 +1,20 @@
-import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { HeaderBreadcrumb } from "./header-breadcrumb";
+import { RefreshButton } from "./refresh-button";
+import { ThemeToggle } from "./theme-toggle";
 
-/** Same bar as shadcn-admin-kit's layout: trigger and breadcrumb. Theme and refresh sit in the window bar above. */
+/**
+ * La seule barre de titre, comme sur les maquettes : menu, fil d'Ariane, puis thème et rafraîchir. Sur le bureau elle
+ * déplace la fenêtre et laisse la place de ses boutons (`data-window-header`, voir globals.css).
+ */
 export function SiteHeader() {
   return (
-    <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b">
-      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
-        <HeaderBreadcrumb />
+    <header data-window-header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b px-3">
+      <SidebarTrigger className="text-muted-foreground" />
+      <HeaderBreadcrumb />
+      <div className="ml-auto flex items-center gap-1">
+        <ThemeToggle />
+        <RefreshButton />
       </div>
     </header>
   );

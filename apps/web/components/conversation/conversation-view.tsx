@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { clientApi } from "@/lib/api";
 import { approveBody } from "@/lib/approve-body";
 import { cn } from "@/lib/utils";
+import { useCreationActions } from "@/components/project/creation-frame";
 import { ConversationContext, studioCatalog } from "./catalog";
 
 type Item =
@@ -22,7 +23,32 @@ type Conversation = {
   composer: "feedback" | "edit" | "busy" | "idle";
   liveJobId: string | null;
   preview: { kind: "video" | "image"; src: string; caption: string } | null;
+  progress: { steps: string[]; current: number; finished: boolean };
 };
+
+/** Idée · Plan · Essai · Vidéo · Livraison : le temps où on en est, ceux déjà passés. */
+function Progress({ progress }: { progress: Conversation["progress"] }) {
+  return (
+    <ol aria-label="Étapes" className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+      {progress.steps.map((step, index) => {
+        const done = index < progress.current || progress.finished;
+        const now = index === progress.current && !progress.finished;
+        return (
+          <li key={step} aria-current={now ? "step" : undefined} className="flex items-center gap-1.5">
+            {index > 0 && <span aria-hidden className="h-px w-3.5 bg-input" />}
+            <span className={cn("flex items-center gap-1.5", done && "text-foreground/70", now && "font-semibold text-foreground")}>
+              <span
+                aria-hidden
+                className={cn("size-[7px] rounded-full bg-input", done && "bg-foreground/60", now && "bg-rec ring-3 ring-rec/15")}
+              />
+              {step}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 const PLACEHOLDER: Record<Conversation["composer"], string> = {
   feedback: "Ce qu'il faut changer à cette étape…",
@@ -41,6 +67,7 @@ export function ConversationView({ creationId }: { creationId: string }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const threadRef = useRef<HTMLDivElement>(null);
+  const actions = useCreationActions();
 
   const refresh = useCallback(async () => {
     try {
@@ -113,9 +140,11 @@ export function ConversationView({ creationId }: { creationId: string }) {
 
   return (
     <ConversationContext.Provider value={{ refresh }}>
-      <div className="grid h-[calc(100svh-14rem)] min-h-[520px] overflow-hidden rounded-2xl border bg-card shadow-surface lg:grid-cols-[minmax(380px,1fr)_minmax(420px,1.1fr)]">
+      {/* Toute la place sous la barre de titre, à plat comme sur les maquettes : le fil à gauche, l'aperçu à droite. */}
+      <div className="grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[minmax(400px,1fr)_minmax(440px,1.15fr)]">
         <section className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
-          <div ref={threadRef} className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
+          <div className="flex h-12 shrink-0 items-center border-b px-5">{conversation && <Progress progress={conversation.progress} />}</div>
+          <div ref={threadRef} className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 pt-6 pb-3">
             {!conversation && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <LoaderIcon className="size-4 animate-spin" />
@@ -137,8 +166,8 @@ export function ConversationView({ creationId }: { creationId: string }) {
               ),
             )}
           </div>
-          <div className="border-t p-3">
-            <div className="rounded-2xl border bg-background p-3">
+          <div className="px-5 pt-2 pb-4">
+            <div className="rounded-2xl border bg-card p-3 shadow-surface">
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -149,11 +178,11 @@ export function ConversationView({ creationId }: { creationId: string }) {
                   }
                 }}
                 disabled={!canSend || sending}
-                rows={2}
+                rows={1}
                 maxLength={4000}
                 aria-label="Ton message"
                 placeholder={conversation ? PLACEHOLDER[conversation.composer] : ""}
-                className="w-full resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+                className="field-sizing-content max-h-40 min-h-6 w-full resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
               />
               <div className="flex justify-end">
                 <button
@@ -170,14 +199,17 @@ export function ConversationView({ creationId }: { creationId: string }) {
           </div>
         </section>
 
-        <section className="flex min-h-0 flex-col bg-muted/40">
-          <div className="border-b px-5 py-3 text-sm font-semibold">Aperçu</div>
+        <section className="flex min-h-0 flex-col bg-muted/60">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4">
+            <h2 className="text-sm font-semibold">Aperçu</h2>
+            <div className="ml-auto flex items-center gap-2 [&_[data-slot=button]]:h-8">{actions}</div>
+          </div>
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
             {conversation?.preview ? (
               // Contenu en hauteur : une vidéo verticale (9:16) tient dans le panneau sans le faire défiler.
               <figure className="flex h-full max-w-2xl flex-col items-center justify-center gap-2">
                 {conversation.preview.kind === "video" ? (
-                  <video src={conversation.preview.src} controls className="min-h-0 max-w-full flex-1 rounded-xl border bg-black object-contain shadow-raised" />
+                  <video src={conversation.preview.src} controls className="min-h-0 max-w-full flex-1 rounded-xl bg-black object-contain shadow-overlay" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- fichier de la création, servi par l'API
                   <img src={conversation.preview.src} alt={conversation.preview.caption} className="min-h-0 max-w-full rounded-xl border object-contain shadow-raised" />

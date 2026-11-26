@@ -89,6 +89,23 @@ export type Conversation = {
   liveJobId: string | null;
   /** Ce que le panneau de droite montre : le dernier rendu, sinon la planche de la composition à relire. */
   preview: { kind: "video" | "image"; src: string; caption: string } | null;
+  /** L'indicateur d'étapes en haut du fil : les cinq temps qu'une personne reconnaît, et celui où on en est. */
+  progress: { steps: readonly string[]; current: number; finished: boolean };
+};
+
+/** Les cinq temps de l'indicateur ; chaque étape du pipeline tombe dans l'un d'eux. */
+export const PROGRESS_STEPS = ["Idée", "Plan", "Essai", "Vidéo", "Livraison"] as const;
+const PROGRESS_OF: Record<GenerationStep, number> = {
+  cadrage: 0,
+  brief: 0,
+  footage: 1,
+  variables: 1,
+  storyboard: 1,
+  keyframes: 1,
+  essai: 2,
+  shots: 2,
+  media: 2,
+  build: 3,
 };
 
 const SEGMENT: Record<GenerationStep, string> = {
@@ -248,7 +265,8 @@ export function buildConversation({ creation, jobs, review, render, renderJob = 
       : review.image
         ? { kind: "image", src: review.image, caption: "Planche de la composition, à relire" }
         : null;
-  return { items, composer, liveJobId: live?.id ?? null, preview };
+  const progress = { steps: PROGRESS_STEPS, current: done ? 4 : last ? PROGRESS_OF[last.step] : 0, finished: done && !!render };
+  return { items, composer, liveJobId: live?.id ?? null, preview, progress };
 }
 
 /**

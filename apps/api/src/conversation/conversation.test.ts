@@ -78,6 +78,14 @@ describe("buildConversation", () => {
     expect(out.preview).toEqual({ kind: "video", src: "/files/x.mp4", caption: "La vidéo finale" });
   });
 
+  it("place l'indicateur d'étapes sur le temps de la dernière étape, puis sur la livraison", () => {
+    expect(build().progress).toMatchObject({ current: 0, finished: false });
+    expect(build({ jobs: [job({ step: "storyboard", status: "waiting_review" })] }).progress.current).toBe(1);
+    expect(build({ jobs: [job({ step: "essai", status: "running" })] }).progress.current).toBe(2);
+    expect(build({ jobs: [job({ step: "build", status: "waiting_review" })] }).progress.current).toBe(3);
+    expect(build({ jobs: [job({ step: "build" })], render: { src: "/files/x.mp4", kind: "video" } }).progress).toMatchObject({ current: 4, finished: true });
+  });
+
   it("n'utilise que des identifiants de composant sans tiret (A2UI)", () => {
     const out = build({ jobs: [job({ status: "waiting_review", step: "media" })], review: { audio: [{ src: "/a.mp3", label: "Musique" }] } });
     for (const item of out.items) for (const c of components(item)) expect(c.id).toMatch(/^[A-Za-z_][A-Za-z0-9_]*$/);
