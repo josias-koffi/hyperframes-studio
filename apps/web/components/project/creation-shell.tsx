@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CrumbLabel } from "@/components/layout/crumb-label";
 import { CreationActions } from "@/components/project/creation-actions";
 import { CreationRail } from "@/components/project/creation-rail";
+import { ExpertOnly } from "@/components/layout/expert-only";
 import { OpenStudioButton } from "@/components/project/open-studio-button";
 import { CREATION_TYPE_META, formatSummary } from "@/components/studio/labels";
 import { PhaseBadge } from "@/components/studio/status-badge";
@@ -51,7 +52,9 @@ export async function CreationShell({ projectId, id, children }: { projectId: st
         </div>
       </div>
       <div className="flex flex-col gap-4 px-4 lg:flex-row lg:gap-8 lg:px-6">
-        <CreationRail base={base} type={creation.type} steps={state.steps} assetCount={assets.length} />
+        <ExpertOnly>
+          <CreationRail base={base} type={creation.type} steps={state.steps} assetCount={assets.length} />
+        </ExpertOnly>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </>

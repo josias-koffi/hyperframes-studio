@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { buildConversation, type ConversationJob, type ConversationInput } from "./conversation";
+import { audioClips } from "./conversation.service";
+
+const creation = { id: "c1", projectId: "p1", type: "video", brief: { message: "Un teaser de 15 s" }, createdAt: "2026-11-26T10:00:00.000Z" };
+const job = (over: Partial<ConversationJob>): ConversationJob => ({
+  id: "j1",
+  kind: "claude",
+  step: "brief",
+  status: "succeeded",
+  feedback: null,
+  resultText: null,
+  createdAt: "2026-11-26T10:01:00.000Z",
+  ...over,
+});
+const build = (over: Partial<ConversationInput> = {}) => buildConversation({ creation, jobs: [], review: {}, render: null, ...over });
+
+/** Tous les composants envoyés pour un élément du fil. */
+function components(item: ReturnType<typeof build>["items"][number]) {
+  if (item.kind !== "agent") return [];
+  return item.messages.flatMap((m) => ((m.updateComponents as { components?: Record<string, unknown>[] } | undefined)?.components ?? []));
+}
+
+describe("buildConversation", () => {
+  it("commence par la demande, puis propose de démarrer quand rien n'a tourné", () => {
+    const { items, composer } = build();
+    expect(items.map((i) => i.kind)).toEqual(["user", "agent"]);
+    expect(items[0]).toMatchObject({ kind: "user", text: "Un teaser de 15 s" });
+    expect(components(items[1]).find((c) => c.component === "ActionButton")).toMatchObject({ action: { event: { name: "generate" } } });
+    expect(composer).toBe("idle");
+  });
+
+  it("suit le job en cours et bloque la saisie", () => {
+    const out = build({ jobs: [job({ status: "running" })] });
+    expect(out.liveJobId).toBe("j1");
+    expect(out.composer).toBe("busy");
+    expect(components(out.items[1]).find((c) => c.component === "LiveJob")).toMatchObject({ jobId: "j1" });
+  });
+
+  it("fait relire l'étape avec son contenu et un bouton de validation", () => {
+    const out = build({ jobs: [job({ status: "waiting_review" })], review: { markdown: "# Brief" } });
+    const parts = components(out.items[1]);
+    expect(parts.find((c) => c.component === "MarkdownBlock")).toMatchObject({ markdown: "# Brief" });
+    expect(parts.find((c) => c.id === "approve")).toMatchObject({ action: { event: { name: "approve" } } });
+    expect(parts.find((c) => c.id === "detail")).toMatchObject({ action: { event: { name: "open", context: { href: "/projects/p1/creations/c1/brief" } } } });
+    expect(out.composer).toBe("feedback");
+  });
+
+  it("place les retours de la personne avant l'étape qu'ils ont relancée", () => {
+    const out = build({ jobs: [job({ id: "a" }), job({ id: "b", step: "storyboard", feedback: "Plus court", status: "waiting_review" })] });
+    expect(out.items.map((i) => (i.kind === "user" ? `user:${i.text}` : i.id))).toEqual(["user:Un teaser de 15 s", "job_a", "user:Plus court", "job_b"]);
+  });
+
+  it("résume la version revue à la demande, et tait les échecs suivis d'une relance", () => {
+    const out = build({
+      jobs: [
+        job({ id: "a", step: "storyboard", status: "failed" }),
+        job({ id: "b", step: "storyboard", status: "succeeded" }),
+        job({ id: "c", step: "storyboard", status: "waiting_review", feedback: "Plus court" }),
+      ],
+    });
+    expect(out.items.map((i) => i.id)).toEqual(["request", "job_b", "fb_c", "job_c"]);
+    expect(components(out.items[1])[0]).toMatchObject({ text: "Le plan : une première version, revue à ta demande." });
+  });
+
+  it("propose de relancer une étape en échec, avec la raison", () => {
+    const out = build({ jobs: [job({ status: "failed", resultText: "check a échoué" })] });
+    const parts = components(out.items[1]);
+    expect(parts.find((c) => c.id === "reason")).toMatchObject({ text: "check a échoué" });
+    expect(parts.find((c) => c.id === "retry")).toMatchObject({ action: { event: { name: "generate" } } });
+  });
+
+  it("livre la vidéo quand la composition est validée, et passe en retouche", () => {
+    const out = build({ jobs: [job({ step: "build", status: "succeeded" })], render: { src: "/files/x.mp4", kind: "video" } });
+    const delivery = out.items.find((i) => i.id === "delivery")!;
+    expect(components(delivery).find((c) => c.component === "VideoBlock")).toMatchObject({ src: "/files/x.mp4" });
+    expect(out.composer).toBe("edit");
+    expect(out.preview).toEqual({ kind: "video", src: "/files/x.mp4", caption: "La vidéo finale" });
+  });
+
+  it("n'utilise que des identifiants de composant sans tiret (A2UI)", () => {
+    const out = build({ jobs: [job({ status: "waiting_review", step: "media" })], review: { audio: [{ src: "/a.mp3", label: "Musique" }] } });
+    for (const item of out.items) for (const c of components(item)) expect(c.id).toMatch(/^[A-Za-z_][A-Za-z0-9_]*$/);
+  });
+});
+
+describe("audioClips", () => {
+  it("lit la musique puis les voix, et ignore un fichier illisible", () => {
+    expect(audioClips(JSON.stringify({ bgm: { path: "assets/bgm.mp3" }, voices: [{ path: "assets/v1.mp3", text: "Bonjour" }] }))).toEqual([
+      { path: "assets/bgm.mp3", label: "Musique" },
+      { path: "assets/v1.mp3", label: "Voix : « Bonjour »" },
+    ]);
+    expect(audioClips("{pas du json")).toEqual([]);
+  });
+});
