@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "library:fetch": "node scripts/fetch-library.mjs",
     "desktop": "pnpm build && pnpm --filter @studio/desktop start",
-    "desktop:dist": "pnpm build && pnpm --filter @studio/desktop dist"
+    "desktop:dist": "pnpm build && pnpm --filter @studio/desktop dist",
+    "desktop:test": "node apps/desktop/scripts/desktop-test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

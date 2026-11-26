@@ -118,8 +118,10 @@ dev sont dans `.data/`. Pour tester sans consommer de quota : `CLAUDE_BIN=$PWD/a
 avant d'aller plus loin : une vraie réponse veut dire que Claude tourne sur ton abonnement.
 
 L'app de bureau lancée depuis le dépôt range ses données dans le dossier de la personne (`~/.config/Framesmith`). Pour
-la tester sans y toucher : `STUDIO_DATA_DIR=.data/desktop-test CLAUDE_BIN=$PWD/apps/claude-runner/test/fake-claude.mjs
-pnpm --filter @studio/desktop start` (après `pnpm build`).
+la tester sans y toucher, après `pnpm build` : `pnpm desktop:test` (`--fresh` pour repartir de zéro, `--keep` pour
+garder la fenêtre, port de débogage 9333). Le script (`apps/desktop/scripts/desktop-test.mjs`, qui exporte
+`launchStudio()` pour d'autres scénarios Playwright) utilise `.data/desktop-test`, l'agent simulé et vide les clés
+payantes ; il s'arrête si le studio ne voit pas l'agent simulé. Les captures sont dans `.data/desktop-test/screenshots/`.
 
 Vérifications : `pnpm lint && pnpm typecheck && pnpm test`.
 
