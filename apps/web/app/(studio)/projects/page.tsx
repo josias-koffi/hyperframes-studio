@@ -14,7 +14,7 @@ import { serverApi } from "@/lib/server-api";
 import { listHref, matches, paginate, param } from "@/lib/listing";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Projets" };
+export const metadata: Metadata = { title: "Clients" };
 
 const PAGE_SIZE = 12;
 
@@ -41,8 +41,8 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
   return (
     <>
       <PageHeader
-        title="Projets"
-        description="Un projet par campagne : il regroupe ses vidéos, carrousels et images, et leur donne un contexte commun."
+        title="Clients"
+        description="Un client par fiche : ses vidéos, carrousels et images, et le contexte repris dans chacune (offre, ton, charte)."
         actions={<NewProjectButton />}
       />
       <div className="px-4 lg:px-6">
@@ -56,7 +56,7 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
               <EmptyDescription>Crée un projet pour ta campagne, puis ajoutes-y des vidéos, des carrousels et des images.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <NewProjectButton label="Créer un projet" />
+              <NewProjectButton label="Ajouter un client" />
             </EmptyContent>
           </Empty>
         ) : (

@@ -58,19 +58,19 @@ export function ProjectDialog({ open, onOpenChange, project }: OpenProps & { pro
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>{project ? "Modifier le projet" : "Nouveau projet"}</DialogTitle>
+            <DialogTitle>{project ? "Modifier le client" : "Nouveau client"}</DialogTitle>
             <DialogDescription>
-              Un projet regroupe les vidéos, carrousels et images d&apos;une même campagne. Son contexte est repris dans
-              le brief de chacune.
+              Un client regroupe ses vidéos, carrousels et images. Son contexte (offre, ton, charte) est repris dans le
+              brief de chacune.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="project-name">Nom</FieldLabel>
-              <Input id="project-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus placeholder="Ex. : Lancement offre Pro — Q4" />
+              <Input id="project-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus placeholder="Ex. : Nova, ou Nova — lancement Q4" />
             </Field>
             <Field>
-              <FieldLabel htmlFor="project-context">Contexte de la campagne</FieldLabel>
+              <FieldLabel htmlFor="project-context">Contexte du client</FieldLabel>
               <Textarea
                 id="project-context"
                 rows={5}
@@ -88,7 +88,7 @@ export function ProjectDialog({ open, onOpenChange, project }: OpenProps & { pro
             </Button>
             <Button type="submit" disabled={pending || !name.trim()}>
               {pending && <Spinner />}
-              {project ? "Enregistrer" : "Créer le projet"}
+              {project ? "Enregistrer" : "Ajouter le client"}
             </Button>
           </DialogFooter>
         </form>
@@ -97,7 +97,7 @@ export function ProjectDialog({ open, onOpenChange, project }: OpenProps & { pro
   );
 }
 
-export function NewProjectButton({ size, variant, label = "Nouveau projet" }: { size?: "default" | "sm" | "lg"; variant?: "default" | "outline"; label?: string }) {
+export function NewProjectButton({ size, variant, label = "Nouveau client" }: { size?: "default" | "sm" | "lg"; variant?: "default" | "outline"; label?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -135,7 +135,7 @@ export function ProjectActions({ project, size = "default" }: { project: Pick<Pr
           <Button
             variant={size === "sm" ? "ghost" : "outline"}
             size={size === "sm" ? "icon-sm" : "icon"}
-            aria-label="Actions du projet"
+            aria-label="Actions du client"
             onClick={(e) => e.preventDefault()}
           >
             <EllipsisIcon />

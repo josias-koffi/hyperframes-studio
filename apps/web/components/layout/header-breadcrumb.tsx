@@ -14,7 +14,8 @@ import {
 import { useCrumbLabels } from "./crumb-label";
 
 const SEGMENTS: Record<string, string> = {
-  projects: "Projets",
+  projects: "Clients",
+  creations: "Mes créations",
   templates: "Templates",
   blocks: "Blocs",
   new: "Nouvelle création",
@@ -44,13 +45,13 @@ export function HeaderBreadcrumb() {
   const segments = usePathname().split("/").filter(Boolean);
   const labels = useCrumbLabels();
   const crumbs = [
-    { href: "/", label: "Tableau de bord" },
+    { href: "/", label: "Accueil" },
     ...segments
       .map((segment, index) => ({
         href: `/${segments.slice(0, index + 1).join("/")}`,
         label: labels[segment] ?? SEGMENTS[segment] ?? "Détail",
-        // `/creations` has no page of its own: a project lists its créations.
-        hidden: segment === "creations",
+        // Sous un projet, `creations` n'a pas de page : le projet liste ses créations. Seul `/creations` en a une.
+        hidden: segment === "creations" && index > 0,
       }))
       .filter((crumb) => !crumb.hidden),
   ];
