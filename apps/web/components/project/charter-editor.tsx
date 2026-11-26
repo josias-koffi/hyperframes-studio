@@ -1,6 +1,6 @@
 "use client";
 
-import type { Charter, CharterColor, CharterFont } from "@studio/shared/browser";
+import { mergeCharterImport, settleSuggestion, type Charter, type CharterColor, type CharterFont } from "@studio/shared/browser";
 import { CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { clientApi } from "@/lib/api";
+import { CharterImportBox, type CharterFile } from "./charter-import-dialog";
 import { projectHref } from "@/lib/creation-state";
 import { cn } from "@/lib/utils";
 
@@ -62,12 +63,15 @@ export function CharterEditor({
   initial,
   tts,
   images,
+  files,
   children,
 }: {
   projectId: string;
   initial: Charter;
   tts: CharterTts;
   images: CharterImage[];
+  /** Les fichiers du client qu'un import sait lire (PDF, images, textes). */
+  files: CharterFile[];
   /** Ce qui suit la charte dans la colonne de droite (contexte du client, fichiers). */
   children?: React.ReactNode;
 }) {
@@ -87,6 +91,19 @@ export function CharterEditor({
       setCharter(previous);
       toast.error((error as Error).message);
       return false;
+    }
+  }
+
+  /** Une suggestion passe par sa route : la charte en base a pu en recevoir d'autres depuis l'ouverture de la page. */
+  async function settle(id: string, accept: boolean) {
+    const previous = charter;
+    setCharter(settleSuggestion(charter, id, accept));
+    try {
+      const project = await clientApi<{ charter: Charter }>(`/projects/${projectId}/charter/suggestions/${id}`, { method: "POST", body: JSON.stringify({ accept }) });
+      setCharter(project.charter);
+    } catch (error) {
+      setCharter(previous);
+      toast.error((error as Error).message);
     }
   }
 
@@ -226,6 +243,24 @@ export function CharterEditor({
           )
         }
       >
+        {charter.suggestions.length > 0 && (
+          <ul className="mb-3 space-y-2">
+            {charter.suggestions.map((item) => (
+              <li key={item.id} className="rounded-xl border border-dashed border-rec/40 bg-rec/5 p-3">
+                <p className="text-[13.5px]">{item.text}</p>
+                <p className="text-[11.5px] text-muted-foreground">Repérée dans « {item.source || "une création"} » : à retenir ?</p>
+                <div className="mt-2 flex gap-1.5">
+                  <Button size="sm" onClick={() => void settle(item.id, true)}>
+                    Retenir
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => void settle(item.id, false)}>
+                    Ignorer
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
         <ul>
           {charter.rules.map((item) => (
             <li key={item.id} className="group grid grid-cols-[1fr_auto_auto] items-center gap-3 border-t py-2.5 first:border-t-0 first:pt-0">
@@ -345,6 +380,7 @@ export function CharterEditor({
           {charter.logo ? "Claude l'utilise tel quel, sans jamais le redessiner." : images.length ? "Clique sur l'image qui sert de logo." : "Ajoute le logo dans les fichiers du client."}
         </p>
       </Card>
+      <CharterImportBox projectId={projectId} files={files} onApply={(found, label) => save(mergeCharterImport(charter, found, label, new Date().toISOString()))} />
       {children}
     </div>
   );

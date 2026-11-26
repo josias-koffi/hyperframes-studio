@@ -75,6 +75,10 @@ export type ConversationInput = {
   render: { src: string; kind: "video" | "image" } | null;
   /** Le dernier job de rendu (hors itérations) : le fil le suit jusqu'à la livraison. */
   renderJob?: { id: string; status: JobStatus } | null;
+  /** Les règles que Claude a repérées dans les retours de cette création, en attente d'un oui ou d'un non. */
+  suggestions?: { id: string; text: string; at: string }[];
+  /** Le nom du client, pour la carte qui propose de retenir une règle. */
+  client?: string;
 };
 
 export type ConversationItem =
@@ -129,7 +133,7 @@ const clip = (text: string) => (text.length > MAX_MARKDOWN ? `${text.slice(0, MA
  * relire, et les retours de la personne. Les checkpoints d'hier deviennent des cartes ; les actions (valider, relancer)
  * appellent les routes existantes.
  */
-export function buildConversation({ creation, jobs, review, render, renderJob = null }: ConversationInput): Conversation {
+export function buildConversation({ creation, jobs, review, render, renderJob = null, suggestions = [], client = "ce client" }: ConversationInput): Conversation {
   const base = `/projects/${creation.projectId}/creations/${creation.id}`;
   const items: ConversationItem[] = [];
   const message = typeof creation.brief.message === "string" ? creation.brief.message.trim() : "";
@@ -245,6 +249,21 @@ export function buildConversation({ creation, jobs, review, render, renderJob = 
         ui.button("exports", "Formats et téléchargement", "open", { href: `${base}/exports` }, "secondary"),
       ],
       last.createdAt,
+    );
+  }
+
+  // Une préférence durable dite dans un retour : la retenir pour le client, ou la garder pour cette création seulement.
+  for (const suggestion of suggestions) {
+    const context = { projectId: creation.projectId, suggestionId: suggestion.id };
+    agent(
+      `rule_${suggestion.id.replace(/\W/g, "")}`,
+      [
+        ui.card("root", `Je retiens ça pour ${client}, pour ses prochaines créations aussi ? « ${suggestion.text} »`, ["row"]),
+        ui.actions("row", ["keep", "skip"]),
+        ui.button("keep", `Retenir pour ${client}`, "remember", { ...context, accept: true }),
+        ui.button("skip", "Non, juste ici", "remember", { ...context, accept: false }, "secondary"),
+      ],
+      suggestion.at,
     );
   }
 

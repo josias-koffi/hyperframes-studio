@@ -4,7 +4,14 @@ export const QUEUES = {
   claude: "studio-claude",
   /** Deterministic HyperFrames renders and snapshots: no Claude involved. */
   render: "studio-render",
+  /** Les tâches d'un client hors création : l'import d'une charte. */
+  client: "studio-client",
 } as const;
+
+/** Canal où une tâche de client publie son résultat (une seule fois, à la fin). */
+export function clientTaskChannel(taskId: string): string {
+  return `studio:client-task:${taskId}`;
+}
 
 /** Channel carrying the live events of one job. */
 export function jobEventsChannel(jobId: string): string {

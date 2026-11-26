@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { charterPrompt, charterVoice, clientContext, parseCharter } from "./charter";
+import { addSuggestions, charterPrompt, charterVoice, clientContext, mergeCharterImport, parseCharter, settleSuggestion } from "./charter";
 
 const charter = parseCharter({
   colors: [
@@ -38,5 +38,40 @@ describe("charte du client", () => {
 
   it("s'ajoute au contexte du client", () => {
     expect(clientContext({ name: "Nova", context: "", charter })).toMatch(/^Nova\n\nCharte du client/);
+  });
+});
+
+describe("import et règles apprises", () => {
+  const at = "2026-11-26T10:00:00.000Z";
+
+  it("un import remplace couleurs et polices quand il en trouve, et ajoute ses règles sans doublon", () => {
+    const merged = mergeCharterImport(
+      charter,
+      { colors: [{ name: "Bleu", hex: "#1e3a8a", role: "" }], fonts: [], rules: ["pas de logo dans les vidéos de formation", "Logo sur fond blanc"], summary: "ok" },
+      "Importée : charte.pdf",
+      at,
+    );
+    expect(merged.colors.map((c) => c.name)).toEqual(["Bleu"]);
+    expect(merged.fonts).toEqual(charter.fonts);
+    expect(merged.rules.map((r) => r.text)).toEqual(["Pas de logo dans les vidéos de formation", "Jamais de cartoon", "Logo sur fond blanc"]);
+    expect(merged.rules[2]).toMatchObject({ enabled: true, source: "Importée : charte.pdf" });
+  });
+
+  it("propose une règle repérée une seule fois, et jamais une règle déjà connue", () => {
+    const from = { creationId: "c1", source: "Teaser Nova", at };
+    const once = addSuggestions(charter, ["Textes de 28 px minimum", "textes de 28 px minimum", "Jamais de cartoon"], from);
+    expect(once.suggestions.map((s) => s.text)).toEqual(["Textes de 28 px minimum"]);
+    expect(addSuggestions(once, ["Textes de 28 px minimum"], from).suggestions).toHaveLength(1);
+  });
+
+  it("une suggestion retenue devient une règle, écartée elle disparaît", () => {
+    const pending = addSuggestions(charter, ["Textes de 28 px minimum"], { creationId: "c1", source: "Teaser Nova", at });
+    const id = pending.suggestions[0].id;
+    const kept = settleSuggestion(pending, id, true);
+    expect(kept.suggestions).toEqual([]);
+    expect(kept.rules.at(-1)).toMatchObject({ text: "Textes de 28 px minimum", enabled: true, source: "Dit dans « Teaser Nova »" });
+    const dropped = settleSuggestion(pending, id, false);
+    expect(dropped.suggestions).toEqual([]);
+    expect(dropped.rules).toEqual(charter.rules);
   });
 });

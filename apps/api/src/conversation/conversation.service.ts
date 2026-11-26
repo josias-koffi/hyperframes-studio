@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { Inject, Injectable } from "@nestjs/common";
-import { renders, type Database } from "@studio/db";
-import { cadrageSchema, parseJsonAnswer, resolveWorkspaceDir, type GenerationStep } from "@studio/shared";
+import { projects, renders, type Database } from "@studio/db";
+import { cadrageSchema, parseCharter, parseJsonAnswer, resolveWorkspaceDir, type GenerationStep } from "@studio/shared";
 import type { Storage } from "@studio/storage";
 import { and, eq, isNull } from "drizzle-orm";
 import { CreationsService } from "../creations/creations.service";
@@ -82,12 +82,17 @@ export class ConversationService {
     const index = latest?.storageKeys.findIndex((key) => /\.(mp4|webm|mov|png|jpe?g)$/i.test(key)) ?? -1;
     const render = latest && index >= 0 ? { src: latest.urls[index], kind: /\.(mp4|webm|mov)$/i.test(latest.storageKeys[index]) ? ("video" as const) : ("image" as const) } : null;
 
+    const [project] = await this.db.select({ name: projects.name, charter: projects.charter }).from(projects).where(eq(projects.id, creation.projectId));
+    const suggestions = parseCharter(project?.charter).suggestions.filter((item) => item.creationId === id);
+
     return buildConversation({
       creation: { id: creation.id, projectId: creation.projectId, type: creation.type, brief: creation.brief as Record<string, unknown>, createdAt: creation.createdAt.toISOString() },
       jobs,
       review,
       render,
       renderJob,
+      suggestions,
+      client: project?.name,
     });
   }
 }

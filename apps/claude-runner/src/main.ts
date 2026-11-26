@@ -2,8 +2,10 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { createDatabaseClient, createJobBus, jobs } from "@studio/db";
-import { claudeJobSchema, QUEUES, type AgentBackend, type ClaudeJob } from "@studio/shared";
+import { createDatabaseClient, createJobBus, jobs, projects } from "@studio/db";
+import { eq } from "drizzle-orm";
+import { charterImportTaskSchema, claudeJobSchema, QUEUES, type AgentBackend, type ClaudeJob } from "@studio/shared";
+import { processCharterImport } from "./charter-import";
 import { createStorage } from "@studio/storage";
 import { agentEnv } from "./agent-env";
 import { createClaudeCodeRunner } from "./agents/claude-code";
@@ -107,9 +109,28 @@ export async function startClaudeRunner() {
   );
   console.log(`[claude-runner] listening on ${QUEUES.claude}`);
 
+  // Les tâches d'un client hors création (import d'une charte) : un appel structuré, le résultat publié à l'API.
+  const clientWorker = bus.work(
+    QUEUES.client,
+    async (data) => {
+      const task = charterImportTaskSchema.parse(data);
+      const [project] = await db.select({ name: projects.name }).from(projects).where(eq(projects.id, task.projectId));
+      return processCharterImport(task, {
+        client: project?.name ?? "client",
+        download: (key, target) => storage.downloadToFile(key, target),
+        publish: bus.publish,
+        chat: claudeChat,
+        grant: () => proxy?.grant({ track: true }) ?? null,
+        timeoutMs: Math.min(config.timeoutMs, 5 * 60_000),
+      });
+    },
+    { concurrency: 1, onFailed: (jobId, error) => console.error(`[claude-runner] tâche ${jobId} :`, error.message) },
+  );
+
   return {
     async close() {
       await worker.close();
+      await clientWorker.close();
       opencode.stop();
       await proxy?.close();
       await close();

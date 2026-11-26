@@ -93,6 +93,17 @@ export function ConversationView({ creationId }: { creationId: string }) {
   const act = useCallback(
     async (name: string, context: Record<string, unknown>) => {
       if (name === "open" && typeof context.href === "string") return router.push(context.href);
+      if (name === "remember") {
+        // Retenir (ou non) une règle repérée dans un retour : elle rejoint la charte du client.
+        try {
+          await clientApi(`/projects/${context.projectId}/charter/suggestions/${context.suggestionId}`, { method: "POST", body: JSON.stringify({ accept: context.accept === true }) });
+          if (context.accept === true) toast.success("Retenu dans la charte du client");
+          await refresh();
+        } catch (error) {
+          toast.error((error as Error).message);
+        }
+        return;
+      }
       if (name !== "approve" && name !== "generate") return;
       try {
         await clientApi(`/creations/${creationId}/${name}`, { method: "POST", body: name === "approve" ? JSON.stringify(approveBody(context)) : undefined });

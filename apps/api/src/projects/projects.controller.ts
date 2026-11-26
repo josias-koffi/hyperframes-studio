@@ -4,12 +4,18 @@ import { CreationsService } from "../creations/creations.service";
 import { ZodPipe } from "../shared/zod.pipe";
 import { createProjectSchema, updateProjectSchema, type CreateProject, type UpdateProject } from "./projects.schemas";
 import { ProjectsService } from "./projects.service";
+import { CharterService } from "./charter.service";
+import { charterSourceSchema, type CharterSource } from "@studio/shared";
+import { z } from "zod";
+
+const settleSchema = z.object({ accept: z.boolean() });
 
 @Controller("projects")
 export class ProjectsController {
   constructor(
     @Inject(ProjectsService) private readonly projects: ProjectsService,
     @Inject(CreationsService) private readonly creations: CreationsService,
+    @Inject(CharterService) private readonly charter: CharterService,
   ) {}
 
   @Get()
@@ -35,6 +41,23 @@ export class ProjectsController {
   @Delete(":id")
   remove(@Param("id", ParseUUIDPipe) id: string) {
     return this.projects.remove(id);
+  }
+
+  /** Lance l'import d'une charte (un fichier du client, une page web ou du texte) : Claude en tire couleurs, polices et règles. */
+  @Post(":id/charter/import")
+  startImport(@Param("id", ParseUUIDPipe) id: string, @Body(new ZodPipe(charterSourceSchema)) body: CharterSource) {
+    return this.charter.startImport(id, body);
+  }
+
+  @Get(":id/charter/import/:taskId")
+  importResult(@Param("id", ParseUUIDPipe) id: string, @Param("taskId", ParseUUIDPipe) taskId: string) {
+    return this.charter.importResult(id, taskId);
+  }
+
+  /** Retient (`accept: true`) ou écarte une règle que Claude a repérée dans un retour. */
+  @Post(":id/charter/suggestions/:suggestionId")
+  settle(@Param("id", ParseUUIDPipe) id: string, @Param("suggestionId") suggestionId: string, @Body(new ZodPipe(settleSchema)) body: { accept: boolean }) {
+    return this.charter.settle(id, suggestionId, body.accept);
   }
 
   @Get(":id/creations")

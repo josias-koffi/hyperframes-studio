@@ -56,6 +56,10 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const images = files
     .filter((file) => !file.creationId && (file.kind === "logo" || file.contentType.startsWith("image/")))
     .map(({ filename, url }) => ({ filename, url }));
+  // Ce qu'un import de charte sait lire : PDF, images, textes.
+  const readable = files
+    .filter((file) => !file.creationId && /^(application\/pdf|image\/|text\/)/.test(file.contentType))
+    .map(({ id: fileId, filename, contentType }) => ({ id: fileId, filename, contentType }));
   const counts = Object.fromEntries(CREATION_TYPES.map((t) => [t, creations.filter((c) => c.type === t).length])) as Record<CreationType, number>;
   const shown = (type ? creations.filter((creation) => creation.type === type) : creations).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const others = [...projects].sort((a, b) => b.activityAt.localeCompare(a.activityAt)).slice(0, 4);
@@ -86,7 +90,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
         </div>
       </div>
 
-      <CharterEditor projectId={id} initial={project.charter} tts={tts} images={images}>
+      <CharterEditor projectId={id} initial={project.charter} tts={tts} images={images} files={readable}>
         <section className="rounded-[22px] border bg-card p-5 shadow-surface">
           <h2 className="mb-3 text-[15px] font-semibold tracking-tight">Contexte</h2>
           {project.context ? (

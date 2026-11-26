@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { assets, createJobReporter, creations, jobs, projects, type Database, type Publish } from "@studio/db";
 import {
   BLOCKS_STEPS,
+  addSuggestions,
   charterVoice,
   clientContext,
   parseCharter,
@@ -26,6 +27,7 @@ import { agentEnv } from "./agent-env";
 import type { AgentRunner, AgentTurnResult } from "./agents/types";
 import { runBlocksStep, runCommand } from "./blocks";
 import { runCadrage } from "./cadrage";
+import { suggestRules } from "./rule-suggest";
 import { grantedDirs, grantedDirsNote, stringsOf } from "./granted-dirs";
 import { addUsage, type ChatTransport, type Escalation } from "./structured";
 import type { RunnerConfig } from "./config";
@@ -155,6 +157,34 @@ async function syncAssets(deps: ProcessDeps, projectId: string, creationId: stri
   }
 }
 
+/**
+ * Les règles durables d'un retour, ajoutées aux suggestions de la charte du client (relue juste avant l'écriture :
+ * la page du client a pu la changer entre-temps). Ne fait jamais échouer l'étape.
+ */
+export async function rememberRules(
+  deps: Pick<ProcessDeps, "db">,
+  projectId: string,
+  client: string,
+  creation: { id: string; name: string },
+  feedback: string,
+  ctx: Parameters<typeof suggestRules>[0],
+) {
+  try {
+    if (!ctx.chat && !ctx.openrouter) return;
+    const [current] = await deps.db.select({ charter: projects.charter }).from(projects).where(eq(projects.id, projectId));
+    const before = parseCharter(current?.charter);
+    const known = [...before.rules.map((rule) => rule.text), ...before.suggestions.map((item) => item.text)];
+    const found = await suggestRules(ctx, { client, feedback, known });
+    if (!found.length) return;
+    const [fresh] = await deps.db.select({ charter: projects.charter }).from(projects).where(eq(projects.id, projectId));
+    const charter = addSuggestions(parseCharter(fresh?.charter), found, { creationId: creation.id, source: creation.name, at: new Date().toISOString() });
+    await deps.db.update(projects).set({ charter }).where(eq(projects.id, projectId));
+    await ctx.onEvent({ kind: "log", level: "info", text: `Règle proposée pour ${client} : ${found.join(" ; ")}` });
+  } catch (error) {
+    console.warn(`[claude-runner] règles du client non repérées : ${(error as Error).message}`);
+  }
+}
+
 export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promise<void> {
   const { config, db } = deps;
   const report = createJobReporter(db, deps.publish, job.jobId);
@@ -220,6 +250,16 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     }
     const agent: AgentChoice = chosen;
     const slots = slotModelsFor(job);
+    // Un retour de la personne peut dire une préférence durable du client : elle est proposée à la charte.
+    if (job.feedback?.trim()) {
+      await rememberRules(deps, project.id, project.name, creation, job.feedback, {
+        model: agent.model,
+        chat: agent.backend === "claude-code" ? deps.claudeChat : null,
+        openrouter: media ? { baseUrl: media.baseUrl, token: media.token } : null,
+        timeoutMs: Math.min(config.timeoutMs, 120_000),
+        onEvent: (event) => report.event(event),
+      });
+    }
     let result: AgentTurnResult;
     let escalation: Escalation | undefined;
     // Une étape de relecture qui n'avait rien à montrer (essai d'une vidéo courte) enchaîne sans s'arrêter.

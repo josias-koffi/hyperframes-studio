@@ -86,6 +86,15 @@ describe("buildConversation", () => {
     expect(build({ jobs: [job({ step: "build" })], render: { src: "/files/x.mp4", kind: "video" } }).progress).toMatchObject({ current: 4, finished: true });
   });
 
+  it("propose de retenir une règle repérée dans un retour, pour le client ou juste ici", () => {
+    const out = build({ jobs: [job({ status: "running" })], suggestions: [{ id: "s1a0", text: "Jamais de cartoon", at: "2026-11-26T10:02:00.000Z" }], client: "Nova" });
+    const card = out.items.find((i) => i.id === "rule_s1a0")!;
+    const parts = components(card);
+    expect(parts.find((c) => c.id === "root")).toMatchObject({ intro: expect.stringContaining("« Jamais de cartoon »") });
+    expect(parts.find((c) => c.id === "keep")).toMatchObject({ label: "Retenir pour Nova", action: { event: { name: "remember", context: { projectId: "p1", suggestionId: "s1a0", accept: true } } } });
+    expect(parts.find((c) => c.id === "skip")).toMatchObject({ action: { event: { context: { accept: false } } } });
+  });
+
   it("n'utilise que des identifiants de composant sans tiret (A2UI)", () => {
     const out = build({ jobs: [job({ status: "waiting_review", step: "media" })], review: { audio: [{ src: "/a.mp3", label: "Musique" }] } });
     for (const item of out.items) for (const c of components(item)) expect(c.id).toMatch(/^[A-Za-z_][A-Za-z0-9_]*$/);

@@ -56,8 +56,13 @@ export class ProjectsService {
     return row;
   }
 
-  async update(id: string, input: UpdateProject) {
-    await this.get(id);
+  /**
+   * `charter` arrives whole from the client's page; its suggestions are left as stored (the runner may have added one
+   * since the page opened): only `settle` changes them, with `keepSuggestions: false`.
+   */
+  async update(id: string, input: UpdateProject, { keepSuggestions = true } = {}) {
+    const current = await this.get(id);
+    if (input.charter && keepSuggestions) input = { ...input, charter: { ...input.charter, suggestions: current.charter.suggestions } };
     const [row] = await this.db.update(projects).set({ ...input, updatedAt: new Date() }).where(eq(projects.id, id)).returning();
     return { ...row, charter: parseCharter(row.charter) };
   }

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Scénario : la charte d'un client. Une couleur, une police, une règle, puis ce que l'API a enregistré et la capture
-// de la page. Agent simulé et dossier de test (voir desktop-test.mjs). Aucun job n'est lancé.
+// Scénario : la charte d'un client. Une couleur, une police, une règle, puis un import de texte relu et appliqué.
+// (La règle apprise dans un retour demande une étape en relecture : l'agent simulé n'en produit pas, elle est testée
+// dans process-job.test.ts.) Agent simulé et dossier de test (voir desktop-test.mjs) : aucun appel réel.
 //
 //   node apps/desktop/scripts/scenario-charte.mjs
 import { mkdirSync } from "node:fs";
@@ -54,6 +55,21 @@ try {
   step(`charte : ${JSON.stringify({ colors: project.charter.colors, fonts: project.charter.fonts, rules: project.charter.rules.map((r) => r.text) })}`);
   if (project.charter.colors[0]?.hex !== "#00965a" || project.charter.rules[0]?.text !== "Textes de 28 px minimum") throw new Error("la charte n'a pas été enregistrée");
 
+  // Import : du texte collé, lu par l'agent simulé, relu puis appliqué.
+  await window.getByRole("button", { name: "Choisir" }).click();
+  await window.getByRole("tab", { name: "Texte" }).click();
+  await window.getByLabel("Texte de la charte").fill("Charte Nova : vert principal #00965A, jaune #F5C400 pour les accents, Open Sans pour les textes. Logo toujours sur fond blanc.");
+  await window.getByRole("button", { name: "Lancer l'import" }).click();
+  await window.getByRole("button", { name: "Appliquer à la charte" }).waitFor({ timeout: 60_000 });
+  await shot("import");
+  await window.getByRole("button", { name: "Appliquer à la charte" }).click();
+  await window.getByRole("dialog").waitFor({ state: "detached" });
+  await window.locator("li p", { hasText: /^Logo toujours sur fond blanc$/ }).waitFor();
+  step("import appliqué");
+
+  await window.goto(new URL(`/projects/${client.id}`, window.url()).href);
+  await window.waitForLoadState("networkidle");
+  await shot("apres");
   await window.evaluate(() => localStorage.setItem("theme", "dark"));
   await window.reload();
   await window.waitForLoadState("networkidle");

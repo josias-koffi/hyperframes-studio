@@ -10,7 +10,7 @@ export type A2uiMessage = Record<string, unknown> & { version: typeof VERSION };
 export type Component = Record<string, unknown> & { id: string; component: string };
 
 /** Une action renvoyée par l'interface : son nom et ses paramètres. */
-export type StudioAction = "approve" | "generate" | "open";
+export type StudioAction = "approve" | "generate" | "open" | "remember";
 const event = (name: StudioAction, context: Record<string, unknown> = {}) => ({ event: { name, context } });
 /** Une valeur lue dans le modèle de données de la surface au moment du clic. */
 export const bound = (path: string) => ({ "@path": path });

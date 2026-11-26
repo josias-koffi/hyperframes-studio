@@ -24,6 +24,43 @@ if (schemaIndex >= 0 && process.argv[schemaIndex + 1]?.includes("understood")) {
   process.stdout.write(`${JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "", structured_output: cadrage, total_cost_usd: 0 })}\n`);
   process.exit(0);
 }
+// L'import d'une charte (schéma avec `summary`) et le repérage des règles d'un retour (schéma avec seulement `rules`).
+const schema = schemaIndex >= 0 ? process.argv[schemaIndex + 1] : "";
+const structured = (output) => {
+  process.stdout.write(`${JSON.stringify({ type: "result", subtype: "success", is_error: false, result: "", structured_output: output, total_cost_usd: 0 })}\n`);
+  process.exit(0);
+};
+if (schema.includes("summary") && schema.includes("fonts")) {
+  structured({
+    colors: [
+      { name: "Vert principal", hex: "#00965A", role: "dominante" },
+      { name: "Jaune", hex: "#F5C400", role: "accents" },
+    ],
+    fonts: [{ name: "Open Sans", usage: "textes" }],
+    rules: ["Logo toujours sur fond blanc"],
+    summary: "Réponse simulée : deux couleurs, une police et une règle.",
+  });
+}
+// Le brief du moteur blocs (schéma avec `keyMessage`) : de quoi atteindre sa relecture et y laisser un retour.
+if (schema.includes("keyMessage")) {
+  structured({
+    title: "Teaser (simulé)",
+    objective: "Annoncer le lancement.",
+    audience: "Le public du client.",
+    keyMessage: "Le message clé de la demande.",
+    points: ["Une accroche", "Le bénéfice principal"],
+    callToAction: "Télécharge l'app",
+    tone: "Direct et positif",
+    audio: { voice: false, music: null },
+    assumptions: [],
+  });
+}
+if (schema.includes("rules") && !schema.includes("summary")) {
+  // Simulé : une règle quand le retour dit « jamais » ou « toujours », aucune sinon.
+  let input = "";
+  for await (const chunk of process.stdin) input += chunk;
+  structured({ rules: /jamais|toujours/i.test(input) ? ["Jamais de personnages cartoon"] : [] });
+}
 const mode = process.env.FAKE_CLAUDE_MODE ?? "ok";
 const lines = [
   { type: "system", subtype: "init", session_id: "sess-1", model: "fake" },
