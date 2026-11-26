@@ -40,10 +40,22 @@ export function htmlText(html: string): string {
     .trim();
 }
 
+/**
+ * Un texte sans ses blancs de mise en page : `pdftotext -layout` aligne ses colonnes à coups d'espaces, qui prennent
+ * la moitié de la place et feraient couper la fin de la charte (ses pages de couleurs, souvent).
+ */
+export function compactText(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Le texte d'un PDF, par `pdftotext` (poppler) s'il est installé : sinon, on le dit plutôt que d'envoyer du binaire. */
 async function pdfText(file: string): Promise<string> {
   try {
-    const { stdout } = await exec("pdftotext", ["-layout", "-l", "30", file, "-"], { maxBuffer: 20 * 1024 * 1024, timeout: 60_000 });
+    const { stdout } = await exec("pdftotext", ["-layout", "-l", "80", file, "-"], { maxBuffer: 20 * 1024 * 1024, timeout: 60_000 });
     return stdout;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT")
@@ -86,7 +98,7 @@ export async function readCharterSource(
     const file = join(dir, source.filename.replace(/[^\w.-]+/g, "_") || "source");
     await download(source.storageKey, file);
     if (source.contentType === "application/pdf" || /\.pdf$/i.test(source.filename)) {
-      const text = (await pdfText(file)).trim();
+      const text = compactText(await pdfText(file));
       if (text.length < 20) throw new SourceError("Ce PDF ne contient pas de texte (pages scannées ?) : importe plutôt une capture.");
       return { label: source.filename, parts: [{ type: "text", text: text.slice(0, MAX_TEXT) }] };
     }

@@ -354,12 +354,13 @@ export function CharterEditor({
                 key={image.filename}
                 type="button"
                 aria-pressed={on}
+                aria-label={on ? `Logo du client : ${image.filename} (retirer)` : `Utiliser ${image.filename} comme logo`}
                 title={on ? "Logo du client (cliquer pour retirer)" : `Utiliser ${image.filename} comme logo`}
                 onClick={() => void save({ ...charter, logo: on ? null : image.filename })}
                 className={cn("relative size-[84px] overflow-hidden rounded-xl border bg-white p-1.5 transition-shadow", on && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- fichier du client, servi par l'API */}
-                <img src={image.url} alt={image.filename} className="size-full object-contain" />
+                <img src={image.url} alt="" className="size-full object-contain" />
                 {on && (
                   <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <CheckIcon className="size-3" />

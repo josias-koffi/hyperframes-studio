@@ -98,7 +98,7 @@ export function CharterImportBox({ projectId, files, onApply }: { projectId: str
           </DialogHeader>
 
           {found ? (
-            <div className="space-y-4 text-[13px]">
+            <div className="-mx-1 max-h-[55vh] space-y-4 overflow-y-auto px-1 text-[13px]">
               <p>{found.summary}</p>
               {found.colors.length > 0 && (
                 <div className="flex flex-wrap gap-2.5">

@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { clientTaskChannel, type ResolvedAi } from "@studio/shared";
 import { describe, expect, it, vi } from "vitest";
-import { htmlText, processCharterImport, readCharterSource } from "./charter-import";
+import { compactText, htmlText, processCharterImport, readCharterSource } from "./charter-import";
 import { suggestRules } from "./rule-suggest";
 
 const found = {
@@ -18,6 +18,10 @@ const noDownload = async () => {
 describe("lecture de la source", () => {
   it("garde le texte d'une page, sans scripts ni balises", () => {
     expect(htmlText("<html><style>p{}</style><body><h1>Charte</h1><p>Vert&nbsp;#1E3A8A &amp; jaune</p><script>x()</script></body></html>")).toBe("Charte\nVert #1E3A8A & jaune");
+  });
+
+  it("retire les blancs de mise en page d'un PDF, pour que ses dernières pages tiennent dans l'appel", () => {
+    expect(compactText("   Couleurs\n\n\n      #1E3A8A        #F5C400   \n  \t \n Open Sans  ")).toBe("Couleurs\n#1E3A8A #F5C400\nOpen Sans");
   });
 
   it("récupère une page web en texte, et dit quand elle ne répond pas", async () => {
