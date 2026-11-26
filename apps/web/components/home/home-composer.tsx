@@ -30,15 +30,18 @@ const NEW_CLIENT = "__new__";
 export function HomeComposer({
   clients,
   initialType,
+  initialClient,
 }: {
   clients: { id: string; name: string }[];
   initialType?: CreationType;
+  /** Le client présélectionné (« Nouvelle pour ce client »), s'il existe. */
+  initialClient?: string;
 }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [type, setType] = useState<(typeof TYPES)[number]>(TYPES.find((t) => t === initialType) ?? "video");
   const [aspect, setAspect] = useState<Aspect>(ASPECTS_BY_TYPE[type][0]);
-  const [clientId, setClientId] = useState(clients[0]?.id ?? NEW_CLIENT);
+  const [clientId, setClientId] = useState(clients.find((c) => c.id === initialClient)?.id ?? clients[0]?.id ?? NEW_CLIENT);
   const [clientName, setClientName] = useState("");
   const [pending, setPending] = useState<string | null>(null);
 

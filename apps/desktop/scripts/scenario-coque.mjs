@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Captures de la coque, à comparer aux maquettes (refonte/maquettes) : accueil, conversation au cadrage, Mes créations,
-// Clients, en clair puis en sombre. Agent simulé et dossier de test (voir desktop-test.mjs).
+// Clients et la page d'un client, en clair puis en sombre. Agent simulé et dossier de test (voir desktop-test.mjs).
 //
 //   node apps/desktop/scripts/scenario-coque.mjs
 import { mkdirSync } from "node:fs";
@@ -22,6 +22,7 @@ try {
   await window.getByRole("button", { name: "Lancer la création" }).click();
   await window.getByRole("radiogroup", { name: "Direction visuelle" }).waitFor({ timeout: 60_000 });
   const creation = window.url();
+  const [client] = await window.evaluate(() => fetch("/api/projects").then((r) => r.json()));
   step("cadrage affiché");
 
   const pages = [
@@ -29,6 +30,7 @@ try {
     ["conversation", creation],
     ["creations", "/creations"],
     ["clients", "/projects"],
+    ["client", `/projects/${client.id}`],
   ];
   for (const theme of ["light", "dark"]) {
     await window.evaluate((value) => localStorage.setItem("theme", value), theme);

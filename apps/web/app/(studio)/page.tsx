@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Accueil" };
 
 /**
  * L'accueil du mode simple : une seule question, la zone de saisie, et les créations à reprendre.
- * `?type=` présélectionne vidéo, carrousel ou image (raccourcis de « Mes créations »).
+ * `?type=` présélectionne vidéo, carrousel ou image, `?client=` le client (« Nouvelle pour ce client »).
  */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const query = await searchParams;
@@ -33,7 +33,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <p className="text-muted-foreground md:text-base">Décris la demande de ton client comme à un collègue.</p>
       </div>
 
-      <HomeComposer clients={projects.map(({ id, name }) => ({ id, name }))} initialType={type} />
+      <HomeComposer clients={projects.map(({ id, name }) => ({ id, name }))} initialType={type} initialClient={typeof query.client === "string" ? query.client : undefined} />
 
       {recent.length > 0 && (
         <section className="space-y-3">

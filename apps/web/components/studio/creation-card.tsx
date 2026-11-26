@@ -8,6 +8,7 @@ import { creationHref, projectHref } from "@/lib/creation-state";
 import { formatRelative } from "@/lib/format";
 import type { CreationOverview } from "@/lib/overview";
 import { cn } from "@/lib/utils";
+import { ClientMark } from "./client-mark";
 import { CoverMedia } from "./cover-media";
 import { CREATION_TYPE_META, formatSummary } from "./labels";
 import { MiniStepper, PhaseBadge } from "./status-badge";
@@ -91,34 +92,40 @@ export function TypeCounts({ counts, className }: { counts: Record<CreationType,
   );
 }
 
+/** Un client en fiche : sa marque, son nom, ses dernières créations en vignettes, ce qui l'attend. */
 export function ProjectCard({ project, index = 0 }: { project: ProjectListItem; index?: number }) {
+  const total = Object.values(project.counts).reduce((sum, count) => sum + count, 0);
   return (
     <Link href={projectHref(project.id)} className="group rise-in" style={{ "--stagger": index } as React.CSSProperties}>
-      <Card className="h-full gap-0 overflow-hidden py-0 shadow-surface transition-shadow group-hover:shadow-raised">
-        <div className="grid h-32 grid-cols-3 grid-rows-1 gap-1 bg-muted/60 p-2">
+      <Card className="h-full gap-4 rounded-[22px] p-5 shadow-surface transition-shadow group-hover:shadow-raised">
+        <div className="flex items-center gap-3">
+          <ClientMark name={project.name} className="size-11 rounded-xl text-2xl" />
+          <div className="min-w-0">
+            <p className="truncate font-serif text-2xl leading-tight group-hover:underline">{project.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {total} création{total > 1 ? "s" : ""} · {formatRelative(project.activityAt)}
+            </p>
+          </div>
+        </div>
+        <p className="line-clamp-2 min-h-10 text-[13px] text-muted-foreground">{project.context || "Pas encore de contexte : ajoute-le pour que Claude le reprenne dans chaque création."}</p>
+        <div className="grid grid-cols-3 gap-2">
           {[0, 1, 2].map((slot) =>
             project.covers[slot] ? (
-              <CoverMedia key={slot} cover={project.covers[slot]} className="min-h-0 overflow-hidden rounded-md border" />
+              <CoverMedia key={slot} cover={project.covers[slot]} className="aspect-[4/5] min-h-0 overflow-hidden rounded-lg" />
             ) : (
-              <span key={slot} className="rounded-md border border-dashed bg-card/50" />
+              <span key={slot} className="aspect-[4/5] rounded-lg border border-dashed bg-muted/50" />
             ),
           )}
         </div>
-        <CardHeader className="gap-1 border-t px-4 pt-3">
-          <CardTitle className="truncate group-hover:text-primary">{project.name}</CardTitle>
-          <CardDescription className="line-clamp-2 min-h-10">{project.context || "Pas de contexte de campagne."}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 px-4 pt-3 pb-4">
-          <TypeCounts counts={project.counts} />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{formatRelative(project.activityAt)}</span>
-            <span className="flex gap-2">
-              {project.runningCount > 0 && <span className="text-rec">{project.runningCount} en cours</span>}
-              {project.reviewCount > 0 && <span className="font-medium text-warning">{project.reviewCount} à valider</span>}
-              {project.templateCount > 0 && <span>{project.templateCount} template{project.templateCount > 1 ? "s" : ""}</span>}
+        <div className="flex flex-wrap gap-1.5 text-[11.5px] font-medium">
+          {project.reviewCount > 0 && <span className="rounded-full bg-rec/10 px-2 py-px text-rec">{project.reviewCount} à valider</span>}
+          {project.runningCount > 0 && <span className="rounded-full bg-muted px-2 py-px">{project.runningCount} en cours</span>}
+          {project.templateCount > 0 && (
+            <span className="rounded-full bg-muted px-2 py-px text-muted-foreground">
+              {project.templateCount} modèle{project.templateCount > 1 ? "s" : ""}
             </span>
-          </div>
-        </CardContent>
+          )}
+        </div>
       </Card>
     </Link>
   );

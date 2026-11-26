@@ -1,8 +1,7 @@
 import { CircleDashedIcon, EyeIcon, FolderKanbanIcon, LayersIcon, LoaderIcon, type LucideIcon, SearchXIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterTabs } from "@/components/layout/filter-tabs";
-import { PageHeader } from "@/components/layout/page-header";
+import { FilterChip } from "@/components/layout/filter-chip";
 import { PaginationNav } from "@/components/layout/pagination-nav";
 import { SearchInput } from "@/components/layout/search-input";
 import { NewProjectButton } from "@/components/project/project-dialog";
@@ -22,7 +21,7 @@ const PAGE_SIZE = 12;
 const STATUSES: { value: string; label: string; icon: LucideIcon; test: (project: ProjectListItem) => boolean }[] = [
   { value: "review", label: "À valider", icon: EyeIcon, test: (project) => project.reviewCount > 0 },
   { value: "running", label: "En génération", icon: LoaderIcon, test: (project) => project.runningCount > 0 },
-  { value: "templates", label: "Avec templates", icon: LayersIcon, test: (project) => project.templateCount > 0 },
+  { value: "templates", label: "Avec modèles", icon: LayersIcon, test: (project) => project.templateCount > 0 },
   { value: "empty", label: "Vides", icon: CircleDashedIcon, test: (project) => Object.values(project.counts).every((count) => count === 0) },
 ];
 
@@ -39,73 +38,63 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
   const href = (next: { status?: string; page?: number }) => listHref("/projects", { q: query, status: status?.value, ...next });
 
   return (
-    <>
-      <PageHeader
-        title="Clients"
-        description="Un client par fiche : ses vidéos, carrousels et images, et le contexte repris dans chacune (offre, ton, charte)."
-        actions={<NewProjectButton />}
-      />
-      <div className="px-4 lg:px-6">
-        {projects.length === 0 ? (
-          <Empty className="border bg-card shadow-surface">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" className="bg-primary/10 text-primary">
-                <FolderKanbanIcon />
-              </EmptyMedia>
-              <EmptyTitle>Aucun projet pour l&apos;instant</EmptyTitle>
-              <EmptyDescription>Crée un projet pour ta campagne, puis ajoutes-y des vidéos, des carrousels et des images.</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <NewProjectButton label="Ajouter un client" />
-            </EmptyContent>
-          </Empty>
-        ) : (
-          <div className="space-y-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <SearchInput placeholder="Rechercher un projet…" className="w-full sm:max-w-sm" />
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {found.length !== projects.length
-                  ? `${found.length} sur ${projects.length}`
-                  : `${projects.length} projet${projects.length > 1 ? "s" : ""}`}
-                {pages > 1 && ` · page ${page} sur ${pages}`}
-              </p>
+    <div className="w-full max-w-[1180px] px-4 pt-3 pb-10 lg:px-10">
+      <div className="mb-5 flex flex-wrap items-end gap-4">
+        <div className="space-y-2">
+          <h1 className="font-serif text-4xl leading-none font-normal tracking-tight">Clients</h1>
+          <p className="text-[13px] text-muted-foreground">Leur contexte (offre, ton, charte) est repris dans chacune de leurs créations.</p>
+        </div>
+        <div className="ml-auto flex w-full items-center gap-2 sm:w-auto">
+          {projects.length > 0 && <SearchInput placeholder="Rechercher" className="w-full sm:w-64" />}
+          <NewProjectButton />
+        </div>
+      </div>
+      {projects.length === 0 ? (
+        <Empty className="border bg-card shadow-surface">
+          <EmptyHeader>
+            <EmptyMedia variant="icon" className="bg-primary/10 text-primary">
+              <FolderKanbanIcon />
+            </EmptyMedia>
+            <EmptyTitle>Aucun client pour l&apos;instant</EmptyTitle>
+            <EmptyDescription>Ajoute un client : son contexte servira à chacune de ses vidéos, carrousels et images.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <NewProjectButton label="Ajouter un client" />
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <>
+          <nav aria-label="Filtrer par état" className="mb-7 flex flex-wrap items-center gap-1.5">
+            <FilterChip href={href({ status: undefined })} active={!status}>
+              Tous <span className="tabular-nums opacity-60">{searched.length}</span>
+            </FilterChip>
+            {STATUSES.map((s) => (
+              <FilterChip key={s.value} href={href({ status: s.value })} active={status === s}>
+                <s.icon />
+                {s.label} <span className="tabular-nums opacity-60">{searched.filter(s.test).length}</span>
+              </FilterChip>
+            ))}
+          </nav>
+          {shown.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 py-16 text-center text-sm text-muted-foreground">
+              <SearchXIcon className="size-6" />
+              <p>{query ? `Aucun client pour « ${query} ».` : "Aucun client dans cet état."}</p>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/projects">Tout afficher</Link>
+              </Button>
             </div>
-            <FilterTabs
-              label="Filtrer par état"
-              tabs={[
-                { label: "Tous", href: href({ status: undefined }), active: !status, count: searched.length },
-                ...STATUSES.map((s) => ({ label: s.label, href: href({ status: s.value }), active: status === s, count: searched.filter(s.test).length, icon: s.icon })),
-              ]}
-            />
-            {shown.length === 0 ? (
-              <Empty className="border bg-card shadow-surface">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <SearchXIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>Aucun projet ne correspond</EmptyTitle>
-                  <EmptyDescription>
-                    {query ? `Rien pour « ${query} » dans les noms ni dans les contextes de campagne` : "Aucun projet dans cet état"}
-                    {query && status ? ` parmi les projets « ${status.label.toLowerCase()} ».` : "."}
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button asChild variant="outline">
-                    <Link href="/projects">Tout afficher</Link>
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {shown.map((project, index) => (
-                  <ProjectCard key={project.id} project={project} index={index} />
-                ))}
-              </div>
-            )}
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.map((project, index) => (
+                <ProjectCard key={project.id} project={project} index={index} />
+              ))}
+            </div>
+          )}
+          <div className="mt-6">
             <PaginationNav page={page} pages={pages} href={(target) => href({ page: target })} />
           </div>
-        )}
-      </div>
-    </>
+        </>
+      )}
+    </div>
   );
 }

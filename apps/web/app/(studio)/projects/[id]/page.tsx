@@ -1,16 +1,15 @@
 import { CREATION_TYPES, type CreationType } from "@studio/shared/browser";
-import { FolderOpenIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, FolderOpenIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CrumbLabel } from "@/components/layout/crumb-label";
-import { FilterTabs } from "@/components/layout/filter-tabs";
-import { ProjectActions } from "@/components/project/project-dialog";
-import { CreationCard, TypeCounts } from "@/components/studio/creation-card";
+import { FilterChip } from "@/components/layout/filter-chip";
+import { NewProjectButton, ProjectActions } from "@/components/project/project-dialog";
+import { ClientMark } from "@/components/studio/client-mark";
+import { CreationTile, NewTile } from "@/components/studio/creation-tile";
 import { CREATION_TYPE_META } from "@/components/studio/labels";
-import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { type Project } from "@/lib/api";
+import { type Project, type ProjectListItem } from "@/lib/api";
 import { serverApi } from "@/lib/server-api";
 import { projectHref } from "@/lib/creation-state";
 import { loadCreations } from "@/lib/overview";
@@ -22,91 +21,103 @@ export async function generateMetadata({ params }: PageProps<"/projects/[id]">):
   return { title: (await serverApi<Project>(`/projects/${id}`)).name };
 }
 
-/** A campaign: its context, and its créations sorted by type. */
+/**
+ * Un client, comme la maquette 7 : sa marque et son nom, les autres clients à portée de clic, puis ses créations en
+ * vignettes et ce que Claude sait de lui (le contexte repris dans chaque création). `?type=` garde un type.
+ */
 export default async function ProjectPage({ params, searchParams }: PageProps<"/projects/[id]">) {
   const { id } = await params;
   const { type: rawType } = await searchParams;
   const type = CREATION_TYPES.find((value) => value === rawType);
-  const [project, creations] = await Promise.all([serverApi<Project>(`/projects/${id}`).catch(() => notFound()), loadCreations({ projectId: id })]);
+  const [project, projects, creations] = await Promise.all([
+    serverApi<Project>(`/projects/${id}`).catch(() => notFound()),
+    serverApi<ProjectListItem[]>("/projects"),
+    loadCreations({ projectId: id }),
+  ]);
   const counts = Object.fromEntries(CREATION_TYPES.map((t) => [t, creations.filter((c) => c.type === t).length])) as Record<CreationType, number>;
-  const shown = type ? creations.filter((creation) => creation.type === type) : creations;
-  const newHref = `/creations/new?project=${id}${type ? `&type=${type}` : ""}`;
-  const tabs: { value: CreationType | undefined; label: string; count: number }[] = [
-    { value: undefined, label: "Toutes", count: creations.length },
-    ...CREATION_TYPES.map((t) => ({ value: t, label: CREATION_TYPE_META[t].plural, count: counts[t] })),
-  ];
+  const shown = (type ? creations.filter((creation) => creation.type === type) : creations).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const others = [...projects].sort((a, b) => b.activityAt.localeCompare(a.activityAt)).slice(0, 4);
+  if (!others.some((p) => p.id === id)) others.unshift({ ...project } as ProjectListItem);
 
   return (
-    <>
+    <div className="w-full max-w-[1180px] px-4 pt-3 pb-10 lg:px-10">
       <CrumbLabel segment={id} label={project.name} />
-      <div className="flex rise-in flex-col gap-4 px-4 md:flex-row md:items-start md:justify-between lg:px-6">
-        <div className="min-w-0 space-y-2">
-          <p className="text-xs font-medium tracking-wide text-primary uppercase">Projet</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
-          <TypeCounts counts={counts} />
-          {project.context && <p className="max-w-3xl text-sm whitespace-pre-wrap text-muted-foreground">{project.context}</p>}
+      <div className="mb-6 flex flex-wrap items-center gap-3.5">
+        <ClientMark name={project.name} />
+        <div className="min-w-0">
+          <h1 className="font-serif text-4xl leading-none font-normal tracking-tight">{project.name}</h1>
+          <p className="mt-1 text-[12.5px] text-muted-foreground">
+            Client depuis {new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(project.createdAt))} · {creations.length} création
+            {creations.length > 1 ? "s" : ""} · contexte repris dans chacune
+          </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button variant="outline" asChild>
-            <Link href={projectHref(id, "assets")}>
-              <FolderOpenIcon />
-              Assets du projet
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href={newHref}>
-              <PlusIcon />
-              Nouvelle création
-            </Link>
-          </Button>
+        <nav aria-label="Clients" className="flex flex-wrap items-center gap-1.5 lg:ml-5">
+          {others.map((client) => (
+            <FilterChip key={client.id} href={projectHref(client.id)} active={client.id === id}>
+              {client.name}
+            </FilterChip>
+          ))}
+          <NewProjectButton variant="outline" size="sm" label="Nouveau client" />
+        </nav>
+        <div className="ml-auto">
           <ProjectActions project={project} />
         </div>
       </div>
 
-      <FilterTabs
-        label="Filtrer par type"
-        className="px-4 lg:px-6"
-        tabs={tabs.map((tab) => ({
-          label: tab.label,
-          href: tab.value ? `${projectHref(id)}?type=${tab.value}` : projectHref(id),
-          active: tab.value === type,
-          count: tab.count,
-          icon: tab.value ? CREATION_TYPE_META[tab.value].icon : undefined,
-        }))}
-      />
-
-      <div className="px-4 lg:px-6">
-        {shown.length === 0 ? (
-          <Empty className="border bg-card shadow-surface">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" className="bg-primary/10 text-primary">
-                {(() => {
-                  const Icon = CREATION_TYPE_META[type ?? "video"].icon;
-                  return <Icon />;
-                })()}
-              </EmptyMedia>
-              <EmptyTitle>{type ? `Aucun${type === "image" ? "e" : ""} ${CREATION_TYPE_META[type].label.toLowerCase()} dans ce projet` : "Projet vide"}</EmptyTitle>
-              <EmptyDescription>
-                Décris ce que tu veux : Claude rédige le brief, prépare le plan et compose. Tu valides à chaque étape clé.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button asChild>
-                <Link href={newHref}>
-                  <PlusIcon />
-                  Nouvelle création
-                </Link>
-              </Button>
-            </EmptyContent>
-          </Empty>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {shown.map((creation, index) => (
-              <CreationCard key={creation.id} creation={creation} index={index} />
-            ))}
+      <div className="grid items-start gap-[18px] lg:grid-cols-[1.6fr_1fr]">
+        <section className="rounded-[22px] border bg-card p-5 shadow-surface">
+          <div className="mb-4 flex flex-wrap items-center gap-1.5">
+            <h2 className="mr-2 text-[15px] font-semibold tracking-tight">Créations</h2>
+            <FilterChip href={projectHref(id)} active={!type}>
+              Toutes <span className="tabular-nums opacity-60">{creations.length}</span>
+            </FilterChip>
+            {CREATION_TYPES.filter((t) => counts[t] > 0).map((t) => {
+              const Icon = CREATION_TYPE_META[t].icon;
+              return (
+                <FilterChip key={t} href={`${projectHref(id)}?type=${t}`} active={t === type}>
+                  <Icon />
+                  {CREATION_TYPE_META[t].plural} <span className="tabular-nums opacity-60">{counts[t]}</span>
+                </FilterChip>
+              );
+            })}
           </div>
-        )}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {shown.map((creation, index) => (
+              <CreationTile key={creation.id} creation={creation} index={index} />
+            ))}
+            <NewTile clientId={id} label={creations.length ? "Nouvelle pour ce client" : "Sa première création"} />
+          </div>
+        </section>
+
+        <div className="grid content-start gap-[18px]">
+          <section className="rounded-[22px] border bg-card p-5 shadow-surface">
+            <h2 className="mb-3 text-[15px] font-semibold tracking-tight">Ce que Claude sait de ce client</h2>
+            {project.context ? (
+              <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap">{project.context}</p>
+            ) : (
+              <p className="text-[13.5px] text-muted-foreground">
+                Rien encore. Ajoute son offre, son public, son ton et sa charte (menu « … » puis Modifier) : Claude les reprendra dans chaque création.
+              </p>
+            )}
+            <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-success/10 p-3 text-[13px] text-success">
+              <CheckIcon className="size-4 shrink-0" />
+              Repris automatiquement dans chaque brief de ce client.
+            </div>
+          </section>
+          <Link
+            href={projectHref(id, "assets")}
+            className="flex items-center gap-3 rounded-xl border-[1.5px] border-dashed border-input p-3.5 transition-colors hover:border-foreground/40"
+          >
+            <span className="flex size-[38px] items-center justify-center rounded-[10px] bg-muted">
+              <FolderOpenIcon className="size-4" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-[13px] font-semibold">Fichiers du client</span>
+              <span className="text-[12.5px] text-muted-foreground">Logos, images et rushs réutilisés dans ses créations.</span>
+            </span>
+          </Link>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
