@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packagedLayout, repoLayout, servicePath } from "./layout";
+import { dataDirOverride, packagedLayout, repoLayout, servicePath } from "./layout";
 
 describe("packagedLayout", () => {
   it("finds the services, Node and ffmpeg in the app's resources", () => {
@@ -43,5 +43,17 @@ describe("servicePath", () => {
       "/Users/a/.claude/local",
       "/opt/homebrew/bin",
     ]);
+  });
+});
+
+describe("dataDirOverride", () => {
+  it("garde le dossier de la personne sans STUDIO_DATA_DIR", () => {
+    expect(dataDirOverride({})).toBeNull();
+    expect(dataDirOverride({ STUDIO_DATA_DIR: "  " })).toBeNull();
+  });
+
+  it("résout un dossier de test relatif au dossier de lancement", () => {
+    expect(dataDirOverride({ STUDIO_DATA_DIR: ".data/desktop-test" }, "/repo")).toBe("/repo/.data/desktop-test");
+    expect(dataDirOverride({ STUDIO_DATA_DIR: "/tmp/studio" }, "/repo")).toBe("/tmp/studio");
   });
 });

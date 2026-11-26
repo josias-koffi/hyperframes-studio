@@ -113,7 +113,13 @@ pnpm dev                 # web :3010, core :3343 (api + workers, depuis les sour
 ```
 
 Puis ouvrir `http://localhost:3010/api/auth/desktop?token=dev` (`DESKTOP_LOGIN_TOKEN` du `.env`). Les données de
-dev sont dans `.data/`. Pour tester sans consommer de quota : `CLAUDE_BIN=$PWD/apps/claude-runner/test/fake-claude.mjs`.
+dev sont dans `.data/`. Pour tester sans consommer de quota : `CLAUDE_BIN=$PWD/apps/claude-runner/test/fake-claude.mjs`
+(transmis par turbo, comme `FAKE_CLAUDE_MODE` et `CLAUDE_JOBS_ENABLED`). Vérifie que le premier job répond « Brief écrit »
+avant d'aller plus loin : une vraie réponse veut dire que Claude tourne sur ton abonnement.
+
+L'app de bureau lancée depuis le dépôt range ses données dans le dossier de la personne (`~/.config/Framesmith`). Pour
+la tester sans y toucher : `STUDIO_DATA_DIR=.data/desktop-test CLAUDE_BIN=$PWD/apps/claude-runner/test/fake-claude.mjs
+pnpm --filter @studio/desktop start` (après `pnpm build`).
 
 Vérifications : `pnpm lint && pnpm typecheck && pnpm test`.
 

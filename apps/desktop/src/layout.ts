@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 
 /** Where the app finds what it runs: in its installed resources, or in the repository (`pnpm desktop`). */
 export type Layout = {
@@ -71,4 +71,14 @@ export function servicePath(layout: Layout, path: string | undefined, platform: 
   const usual = platform === "win32" ? [] : [join(home, ".local", "bin"), join(home, ".claude", "local"), "/opt/homebrew/bin", "/usr/local/bin"];
   const dirs = [...layout.binDirs, ...(path ?? "").split(delimiter), ...usual].filter(Boolean);
   return [...new Set(dirs)].join(delimiter);
+}
+
+/**
+ * Un dossier de données à part (`STUDIO_DATA_DIR`), pour les tests et le débogage : base, fichiers, workspace et profil
+ * de la fenêtre y vont, et le dossier de la personne (~/.config/Framesmith…) n'est jamais touché. Relatif au dossier
+ * de lancement ; null sans la variable.
+ */
+export function dataDirOverride(env: NodeJS.ProcessEnv, cwd: string = process.cwd()): string | null {
+  const dir = env.STUDIO_DATA_DIR?.trim();
+  return dir ? resolve(cwd, dir) : null;
 }

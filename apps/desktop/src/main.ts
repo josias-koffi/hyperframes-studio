@@ -4,7 +4,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync, 
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
-import { packagedLayout, repoLayout, servicePath, type Layout } from "./layout";
+import { dataDirOverride, packagedLayout, repoLayout, servicePath, type Layout } from "./layout";
 
 /** The headers of the studio are 48 px high (h-12): the window's buttons are centred on them. */
 const TITLE_BAR_HEIGHT = 48;
@@ -19,6 +19,10 @@ let log: WriteStream | null = null;
 
 // Its data folder: ~/.config/Framesmith, ~/Library/Application Support/Framesmith, %APPDATA%\Framesmith.
 app.setName("Framesmith");
+// Tests et débogage : un autre dossier, posé avant tout le reste (le verrou d'instance unique en dépend aussi, donc
+// une instance de test tourne à côté de l'app de la personne sans la toucher).
+const testData = dataDirOverride(process.env);
+if (testData) app.setPath("userData", testData);
 if (!app.requestSingleInstanceLock()) app.quit();
 else void app.whenReady().then(start);
 
