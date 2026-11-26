@@ -33,6 +33,8 @@ export const ui = {
   markdown: (id: string, markdown: string): Component => ({ id, component: "MarkdownBlock", markdown }),
   image: (id: string, src: string, caption: string): Component => ({ id, component: "ImageBlock", src, caption }),
   video: (id: string, src: string, caption: string): Component => ({ id, component: "VideoBlock", src, caption }),
+  /** Une rangée d'images (la planche du plan : une image par scène). */
+  frames: (id: string, srcs: string[], caption: string): Component => ({ id, component: "FrameStrip", srcs, caption }),
   audio: (id: string, src: string, label: string): Component => ({ id, component: "AudioBlock", src, label }),
   /** Le travail en cours d'un job : l'interface suit son flux d'événements. */
   live: (id: string, jobId: string, label: string): Component => ({ id, component: "LiveJob", jobId, label }),

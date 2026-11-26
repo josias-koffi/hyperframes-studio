@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { Inject, Injectable } from "@nestjs/common";
 import { renders, type Database } from "@studio/db";
 import { cadrageSchema, parseJsonAnswer, resolveWorkspaceDir, type GenerationStep } from "@studio/shared";
@@ -33,7 +33,7 @@ export class ConversationService {
     const rows = await this.jobs.listForCreation(id);
     // Le fil raconte les étapes de Claude ; les rendus apparaissent par leur résultat (la livraison).
     const jobs: ConversationJob[] = rows
-      .flatMap((row) => (row.kind === "claude" && row.step ? [{ ...row, step: row.step }] : []))
+      .flatMap((row) => (row.kind === "claude" && row.step && !row.iterationId ? [{ ...row, step: row.step }] : []))
       .map((row) => ({
         id: row.id,
         kind: row.kind,
@@ -45,6 +45,9 @@ export class ConversationService {
       }))
       .reverse();
     const last = jobs.filter((job) => job.kind === "claude").at(-1);
+    // `listForCreation` rend les jobs du plus récent au plus ancien : le premier rendu est le dernier lancé.
+    const renderRow = rows.find((row) => row.kind === "render" && !row.iterationId);
+    const renderJob = renderRow ? { id: renderRow.id, status: renderRow.status } : null;
     const read = (path: string) => {
       const file = resolveVideoFile(resolveWorkspaceDir(), creation.slug, path);
       return file ? readFile(file, "utf8").catch(() => null) : Promise.resolve(null);
@@ -53,13 +56,22 @@ export class ConversationService {
 
     const review: StepFiles = {};
     if (last?.status === "waiting_review") {
-      for (const path of MARKDOWN[last.step] ?? []) {
+      // Le plan d'une vidéo muette se relit par ses scènes (STORYBOARD.md), pas par un script de voix vide.
+      const silent = (await read("audio_meta.json")) === null && !(await read("STORYBOARD.json"))?.includes('"voice": true');
+      review.silent = silent;
+      const candidates = last.step === "storyboard" && silent ? ["STORYBOARD.md", "SCRIPT.md"] : (MARKDOWN[last.step] ?? []);
+      for (const path of candidates) {
         review.markdown = await read(path);
         if (review.markdown) break;
       }
       if (last.step === "cadrage") {
         const raw = await read("CADRAGE.json");
         review.cadrage = raw ? parseJsonAnswer(raw, cadrageSchema).value : null;
+      }
+      if (last.step === "storyboard") {
+        const dir = resolveVideoFile(resolveWorkspaceDir(), creation.slug, "planche");
+        const names = dir ? await readdir(dir).catch(() => [] as string[]) : [];
+        review.frames = names.filter((name) => /\.(png|jpe?g)$/i.test(name)).sort().map((name) => url(`planche/${name}`, last.id));
       }
       if (last.step === "essai" && (await read("essai/essai.mp4")) !== null) review.video = url("essai/essai.mp4", last.id);
       if (last.step === "build" && (await read("snapshots/contact-sheet.jpg")) !== null) review.image = url("snapshots/contact-sheet.jpg", last.id);
@@ -75,6 +87,7 @@ export class ConversationService {
       jobs,
       review,
       render,
+      renderJob,
     });
   }
 }

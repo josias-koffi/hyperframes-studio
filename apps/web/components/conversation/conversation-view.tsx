@@ -172,14 +172,15 @@ export function ConversationView({ creationId }: { creationId: string }) {
 
         <section className="flex min-h-0 flex-col bg-muted/40">
           <div className="border-b px-5 py-3 text-sm font-semibold">Aperçu</div>
-          <div className="flex flex-1 items-center justify-center overflow-auto p-6">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-6">
             {conversation?.preview ? (
-              <figure className="w-full max-w-2xl space-y-2">
+              // Contenu en hauteur : une vidéo verticale (9:16) tient dans le panneau sans le faire défiler.
+              <figure className="flex h-full max-w-2xl flex-col items-center justify-center gap-2">
                 {conversation.preview.kind === "video" ? (
-                  <video src={conversation.preview.src} controls className="w-full rounded-xl border bg-black shadow-raised" />
+                  <video src={conversation.preview.src} controls className="min-h-0 max-w-full flex-1 rounded-xl border bg-black object-contain shadow-raised" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- fichier de la création, servi par l'API
-                  <img src={conversation.preview.src} alt={conversation.preview.caption} className="w-full rounded-xl border shadow-raised" />
+                  <img src={conversation.preview.src} alt={conversation.preview.caption} className="min-h-0 max-w-full rounded-xl border object-contain shadow-raised" />
                 )}
                 <figcaption className="text-center text-xs text-muted-foreground">{conversation.preview.caption}</figcaption>
               </figure>

@@ -58,6 +58,10 @@ export type StepFiles = {
   image?: string | null;
   /** L'essai rendu en brouillon. */
   video?: string | null;
+  /** Une image par scène (`planche/`), pour relire le plan. */
+  frames?: string[];
+  /** Pas de voix off : la relecture parle de rythme et de textes, pas de voix. */
+  silent?: boolean;
   audio?: { src: string; label: string }[];
 };
 
@@ -69,6 +73,8 @@ export type ConversationInput = {
   review: StepFiles;
   /** La dernière vidéo ou image rendue, s'il y en a. */
   render: { src: string; kind: "video" | "image" } | null;
+  /** Le dernier job de rendu (hors itérations) : le fil le suit jusqu'à la livraison. */
+  renderJob?: { id: string; status: JobStatus } | null;
 };
 
 export type ConversationItem =
@@ -106,7 +112,7 @@ const clip = (text: string) => (text.length > MAX_MARKDOWN ? `${text.slice(0, MA
  * relire, et les retours de la personne. Les checkpoints d'hier deviennent des cartes ; les actions (valider, relancer)
  * appellent les routes existantes.
  */
-export function buildConversation({ creation, jobs, review, render }: ConversationInput): Conversation {
+export function buildConversation({ creation, jobs, review, render, renderJob = null }: ConversationInput): Conversation {
   const base = `/projects/${creation.projectId}/creations/${creation.id}`;
   const items: ConversationItem[] = [];
   const message = typeof creation.brief.message === "string" ? creation.brief.message.trim() : "";
@@ -135,7 +141,11 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
       agent(
         surfaceId,
         [
-          ui.card("root", `${job.resultText?.trim() || "L'essai est prêt."} Regarde-le, surtout la voix et le rythme : s'il te va, je compose toute la vidéo ; sinon, dis-moi ce qu'il faut changer.`, ["trial", "row"]),
+          ui.card(
+            "root",
+            `${job.resultText?.trim() || "L'essai est prêt."} Regarde-le, surtout ${review.silent ? "le rythme et la lisibilité des textes" : "la voix et le rythme"} : s'il te va, je compose toute la vidéo ; sinon, dis-moi ce qu'il faut changer.`,
+            ["trial", "row"],
+          ),
           ui.video("trial", review.video, "Essai, en qualité brouillon"),
           ui.actions("row", ["approve"]),
           ui.button("approve", "C'est ça, produis la vidéo", "approve"),
@@ -144,6 +154,7 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
       );
     } else if (job.status === "waiting_review" && job === last) {
       const blocks: Component[] = [];
+      if (review.frames?.length) blocks.push(ui.frames("frames", review.frames, "Une image par scène"));
       if (review.markdown) blocks.push(ui.markdown("content", clip(review.markdown)));
       if (review.image) blocks.push(ui.image("visual", review.image, "Planche de la composition"));
       for (const [i, clipItem] of (review.audio ?? []).entries()) blocks.push(ui.audio(`audio_${i}`, clipItem.src, clipItem.label));
@@ -176,6 +187,9 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
       );
     } else if ((job.status === "succeeded" || job.status === "waiting_review") && redone && next.feedback) {
       agent(surfaceId, [ui.text("root", `${label} : une première version, revue à ta demande.`)], job.createdAt);
+    } else if (job.status === "succeeded" && /^Vidéo (courte|muette)/.test(job.resultText ?? "")) {
+      // Une étape sautée d'office (vidéo muette, essai d'une vidéo courte) dit pourquoi, au lieu de « validée ».
+      agent(surfaceId, [ui.text("root", job.resultText!.trim())], job.createdAt);
     } else if (job.status === "succeeded" || job.status === "waiting_review") {
       agent(surfaceId, [ui.text("root", `✓ ${label} ${VALIDATED[job.step]}.`)], job.createdAt);
     } else if (job.status === "failed" && !redone) {
@@ -184,7 +198,21 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
   }
 
   const done = last?.step === "build" && last.status === "succeeded";
-  if (done) {
+  const rendering = done && !render && (renderJob?.status === "queued" || renderJob?.status === "running");
+  if (rendering) {
+    // Le rendu final tourne : le fil le suit et se recharge à la fin, pour montrer la vidéo.
+    agent("delivery", [ui.card("root", "La composition est validée. Je fais le rendu final…", ["live"]), ui.live("live", renderJob!.id, "Rendu final")], last.createdAt);
+  } else if (done && !render && renderJob?.status === "failed") {
+    agent(
+      "delivery",
+      [
+        ui.card("root", "Le rendu final n'a pas abouti. Tu peux le relancer depuis les formats et téléchargements.", ["row"]),
+        ui.actions("row", ["exports"]),
+        ui.button("exports", "Formats et téléchargement", "open", { href: `${base}/exports` }),
+      ],
+      last.createdAt,
+    );
+  } else if (done) {
     const blocks: Component[] = render
       ? [render.kind === "video" ? ui.video("final", render.src, "La vidéo finale") : ui.image("final", render.src, "Le rendu final")]
       : [];
@@ -211,7 +239,7 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
     );
   }
 
-  const live = claudeJobs.find((job) => job.status === "queued" || job.status === "running") ?? null;
+  const live = claudeJobs.find((job) => job.status === "queued" || job.status === "running") ?? (rendering ? renderJob : null);
   const composer: Conversation["composer"] = live ? "busy" : last?.status === "waiting_review" ? "feedback" : done ? "edit" : "idle";
   const preview: Conversation["preview"] = render
     ? { ...render, caption: render.kind === "video" ? "La vidéo finale" : "Le rendu final" }

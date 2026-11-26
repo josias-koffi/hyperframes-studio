@@ -214,6 +214,8 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     const slots = slotModelsFor(job);
     let result: AgentTurnResult;
     let escalation: Escalation | undefined;
+    // Une étape de relecture qui n'avait rien à montrer (essai d'une vidéo courte) enchaîne sans s'arrêter.
+    let skipped = false;
     if (job.step === "cadrage") {
       // Le réalisateur cadre la demande : un appel structuré, quel que soit le moteur, puis CADRAGE.json à relire.
       const onClaudeCode = agent.backend === "claude-code";
@@ -281,6 +283,7 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
       });
       result = { ok: step.ok, sessionId: null, resultText: step.resultText, usage: step.usage, costUsd: step.costUsd };
       escalation = step.escalation;
+      skipped = step.skipped === true;
       if (!step.ok && step.resultText) await report.event({ kind: "log", level: "error", text: step.resultText });
     } else {
       const prompt = await buildPrompt(config.promptsDir, {
@@ -338,7 +341,7 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
       return;
     }
 
-    const missing = await missingStepOutputs(config.workspaceDir, job.slug, creation.type, job.step);
+    const missing = skipped ? [] : await missingStepOutputs(config.workspaceDir, job.slug, creation.type, job.step);
     if (missing.length > 0) {
       const text = `Étape « ${job.step} » sans livrable : ${missing.join(", ")} absent de videos/${job.slug}.`;
       await report.event({ kind: "log", level: "error", text });
@@ -369,7 +372,7 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     }
 
     await commitCheckpoint(config.workspaceDir, job.slug, `${job.slug}: ${job.step}${job.feedback ? " (retour)" : ""}`);
-    const checkpoint = CHECKPOINT_STEPS.includes(job.step);
+    const checkpoint = CHECKPOINT_STEPS.includes(job.step) && !skipped;
     await report.status(checkpoint ? "waiting_review" : "succeeded", {
       ...usage,
       claudeSessionId: result.sessionId,

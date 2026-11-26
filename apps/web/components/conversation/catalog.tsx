@@ -62,7 +62,23 @@ const VideoBlock = createComponentImplementation(
   { name: "VideoBlock", schema: z.object({ src: S.DynamicString, caption: S.DynamicString }) },
   ({ props }) => (
     <figure className="space-y-1.5">
-      <video src={props.src} controls className="w-full rounded-xl border bg-black" />
+      <video src={props.src} controls className="mx-auto max-h-96 w-auto max-w-full rounded-xl border bg-black" />
+      <figcaption className="text-xs text-muted-foreground">{props.caption}</figcaption>
+    </figure>
+  ),
+);
+
+/** La planche du plan : une vignette par scène, dans l'ordre. */
+const FrameStrip = createComponentImplementation(
+  { name: "FrameStrip", schema: z.object({ srcs: z.array(z.string()), caption: S.DynamicString }) },
+  ({ props }) => (
+    <figure className="space-y-1.5">
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {props.srcs.map((src: string, index: number) => (
+          // eslint-disable-next-line @next/next/no-img-element -- image du plan, servie par l'API
+          <img key={src} src={src} alt={`Scène ${index + 1}`} className="h-40 w-auto shrink-0 rounded-lg border" />
+        ))}
+      </div>
       <figcaption className="text-xs text-muted-foreground">{props.caption}</figcaption>
     </figure>
   ),
@@ -200,6 +216,7 @@ export const studioCatalog = new Catalog(STUDIO_CATALOG_ID, "1.0", [
   MarkdownBlock,
   ImageBlock,
   VideoBlock,
+  FrameStrip,
   AudioBlock,
   LiveJob,
   QuestionChips,

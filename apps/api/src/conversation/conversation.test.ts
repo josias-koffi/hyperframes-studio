@@ -130,3 +130,25 @@ describe("carte de l'essai", () => {
     expect(out.composer).toBe("feedback");
   });
 });
+
+describe("après la composition", () => {
+  it("suit le rendu final en cours, puis la saisie attend", () => {
+    const out = build({ jobs: [job({ step: "build", status: "succeeded" })], renderJob: { id: "r1", status: "running" } });
+    const delivery = out.items.find((i) => i.id === "delivery")!;
+    expect(components(delivery).find((c) => c.component === "LiveJob")).toMatchObject({ jobId: "r1" });
+    expect(out.liveJobId).toBe("r1");
+    expect(out.composer).toBe("busy");
+  });
+
+  it("dit pourquoi une étape a été sautée, au lieu de « validée »", () => {
+    const out = build({ jobs: [job({ step: "media", status: "succeeded", resultText: "Vidéo muette : aucun média à produire." })] });
+    expect(components(out.items[1])[0]).toMatchObject({ text: "Vidéo muette : aucun média à produire." });
+  });
+
+  it("montre la planche du plan, et parle de rythme pour une vidéo muette", () => {
+    const plan = build({ jobs: [job({ step: "storyboard", status: "waiting_review" })], review: { frames: ["/p/s1.png", "/p/s2.png"] } });
+    expect(components(plan.items[1]).find((c) => c.component === "FrameStrip")).toMatchObject({ srcs: ["/p/s1.png", "/p/s2.png"] });
+    const trial = build({ jobs: [job({ step: "essai", status: "waiting_review" })], review: { video: "/e.mp4", silent: true } });
+    expect(components(trial.items[1])[0].intro).toContain("le rythme et la lisibilité des textes");
+  });
+});

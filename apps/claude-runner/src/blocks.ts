@@ -73,7 +73,8 @@ import { addUsage, ANSWERS_WITHOUT_ESCALATION, canCallModel, structuredCall, typ
  * What a blocks step hands back to `processClaudeJob`, in the shape of an agent turn. `costUsd` is what the agent
  * turns cost (the structured calls are counted by the proxy), `escalation` is set when the escalation model took over.
  */
-export type BlocksStepResult = { ok: boolean; resultText: string | null; usage?: TokenUsage; costUsd?: number; escalation?: Escalation };
+/** `skipped` : l'étape n'avait rien à montrer (un essai qui serait la vidéo entière) ; le parcours passe à la suivante. */
+export type BlocksStepResult = { ok: boolean; resultText: string | null; usage?: TokenUsage; costUsd?: number; escalation?: Escalation; skipped?: boolean };
 
 /** Two escalations of the same step (a storyboard rewritten, then repaired after a check) add up. */
 function mergeEscalation(a: Escalation | undefined, b: Escalation | undefined): Escalation | undefined {
@@ -1540,6 +1541,14 @@ async function trialStep(ctx: BlocksContext, manifests: BlockManifest[], blocks:
     if (!rewritten.ok) return rewritten;
     usage = rewritten.usage;
     escalation = rewritten.escalation;
+  }
+  // Une vidéo courte tient entière dans l'essai : la composition la montrera aussi vite, l'essai serait un doublon.
+  const current = (await readStoryboard(ctx, manifests)).storyboard;
+  const metaPath = join(videoDir(ctx), "audio_meta.json");
+  const audio = (await exists(metaPath)) ? (JSON.parse(await readFile(metaPath, "utf8")) as AudioMeta) : null;
+  const preview = current ? trialStoryboard(current, audio) : null;
+  if (preview?.whole) {
+    return { ok: true, skipped: true, resultText: `Vidéo courte (${Math.round(preview.duration)} s) : l'essai serait la vidéo entière, je passe directement à la composition.`, usage, escalation };
   }
   let summary = "";
   const round = await assembleAndCheck(ctx, manifests, blocks, {
