@@ -1,0 +1,20 @@
+{
+  "name": "spike-a2ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5190",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.16.1",
+    "@a2ui/web_core": "^0.16.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
+  }
+}

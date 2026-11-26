@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Retouche directe · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .wall { position: absolute; inset: 0; background: #fbfaf6; }
+  .postit { position: absolute; padding: 14px; box-shadow: 0 6px 14px rgb(0 0 0 / .12); color: #1c1917; }
+  .sel { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+  .sel .caret { display: inline-block; width: 2px; height: 1em; background: var(--accent); vertical-align: -2px; animation: pulse 1s infinite; }
+  .handle { position: absolute; width: 8px; height: 8px; background: #fff; border: 2px solid var(--accent); border-radius: 2px; }
+  .toolbar { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: var(--ink); color: #fff; box-shadow: var(--shadow-lg); white-space: nowrap; }
+  .toolbar button { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar button:hover, .toolbar button.on { background: rgb(255 255 255 / .12); }
+  .toolbar .sep { width: 1px; height: 18px; background: rgb(255 255 255 / .2); margin: 0 4px; }
+  .toolbar .sw { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+  .warn { position: absolute; right: 6%; bottom: 8%; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow-lg); font-size: 12.5px; display: flex; align-items: center; gap: 10px; border-left: 3px solid #f59e0b; }
+  .qa { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .qa .tag { height: 26px; padding: 0 10px; }
+  .mode { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 500; }
+  .track .sc.drag { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+  .edits { display: grid; gap: 6px; }
+  .edits .e { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+  .edits .e .tag { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <span class="crumb">/ <b>Résumé formation Community Building</b></span>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="14-retouche-directe.html" style="background:var(--surface);color:var(--ink)">🎓 Résumé formation CM</a>
+      <div class="foot">
+        <a class="item" href="11-en-cours.html" data-i="clock">En cours</a>
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main" style="overflow:hidden">
+      <div class="split">
+        <section class="chat">
+          <div class="chat-head">
+            <div class="steps"><span class="done">Idée</span><i></i><span class="done">Style</span><i></i><span class="done">Essai</span><i></i><span class="now">Vidéo</span><i></i><span>Livraison</span></div>
+          </div>
+          <div class="thread">
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div class="txt"><p>L'épisode 5 est prêt. Pour une faute ou un mot à changer, clique directement sur le texte dans la vidéo : c'est immédiat et ça ne coûte rien.</p></div>
+            </div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt"><p>Tu retouches à la main, je n'interviens pas. Voici ce que tu as changé :</p></div>
+                <div class="ai-card">
+                  <div class="edits">
+                    <div class="e" data-i="type" data-size="sm">Scène 2 : « créent » → « créent du contenu »<span class="tag">à la main</span></div>
+                    <div class="e" data-i="clock" data-size="sm">Scène 3 déplacée avant le quiz<span class="tag">à la main</span></div>
+                  </div>
+                  <div class="actions">
+                    <button class="btn ghost sm" data-i="wand" data-size="sm">Adapter la voix à ces changements</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-foot">
+            <div class="composer">
+              <div class="field"><span class="ph">Pour un changement de fond, écris-moi…</span></div>
+              <div class="bar"><button class="btn quiet sm" data-i="paperclip" data-size="sm"></button><button class="btn quiet sm" data-i="mic" data-size="sm"></button><div class="spacer"></div><button class="send" data-i="arrowUp"></button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-head">
+            <h3>Épisode 5</h3>
+            <span class="mode" data-i="pencil" data-size="sm">Retouche directe · instantané · gratuit</span>
+            <div class="spacer"></div>
+            <button class="btn quiet sm">Annuler</button>
+            <button class="btn primary sm" data-i="check" data-size="sm">Terminé</button>
+          </div>
+          <div class="canvas">
+            <div>
+              <div class="player">
+                <div class="frame" style="aspect-ratio:16/9">
+                  <div class="wall">
+                    <div class="toolbar">
+                      <button class="on" data-i="type" data-size="sm">Texte</button>
+                      <span class="sep"></span>
+                      <button>A−</button><button>A+</button>
+                      <span class="sep"></span>
+                      <button><span class="sw" style="background:#00965a"></span></button>
+                      <button><span class="sw" style="background:#f5c400"></span></button>
+                      <button><span class="sw" style="background:#1c1917"></span></button>
+                      <span class="sep"></span>
+                      <button data-i="clock" data-size="sm">+1 s</button>
+                    </div>
+                    <div class="postit" style="left:8%;top:22%;width:40%;background:#fde68a;transform:rotate(-2deg);font-family:var(--serif);font-size:26px;line-height:1.05">La règle des <b>90 · 9 · 1</b></div>
+                    <div class="postit" style="right:9%;top:24%;width:34%;background:#fff;border-top:6px solid #00965a;transform:rotate(1.5deg);font-size:16px;line-height:1.4">
+                      <b style="color:#00965a">90 %</b> regardent<br /><b style="color:#00965a">9 %</b> réagissent<br />
+                      <span class="sel" style="position:relative"><b style="color:#00965a">1 %</b> créent du contenu<span class="caret"></span>
+                        <span class="handle" style="left:-9px;top:-9px"></span><span class="handle" style="right:-9px;bottom:-9px"></span></span>
+                    </div>
+                    <div class="warn"><span>⚠︎</span><span>Le texte dépasse la fiche de 6 px</span><button class="btn ghost sm">Ajuster</button></div>
+                  </div>
+                </div>
+                <div class="scrub">
+                  <span class="play"></span>
+                  <div class="track">
+                    <div class="sc" style="--w:12">Accroche</div><div class="sc on" style="--w:22">90-9-1</div><div class="sc" style="--w:16">Quiz</div><div class="sc drag" style="--w:20">3 · Exemple ↔</div><div class="sc" style="--w:24">Conclusion</div>
+                    <span class="head-line" style="left:28%"></span>
+                  </div>
+                  <span class="time">0:51 / 2:28</span>
+                </div>
+              </div>
+              <div class="qa">
+                <span class="tag ok">✓ Charte</span><span class="tag accent">⚠︎ Lisibilité : 1 texte</span><span class="tag ok">✓ Voix synchronisée</span><span class="tag ok">✓ Durée 2:28</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Réglages et mode expert · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page { padding: 36px 40px 60px; max-width: 860px; }
+  .page h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; margin-bottom: 26px; }
+  .card.pad { padding: 20px 22px; }
+  .set { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+  .set:first-of-type { border-top: 0; padding-top: 4px; }
+  .set b { font-size: 13.5px; font-weight: 500; display: block; }
+  .set span.d { font-size: 12.5px; color: var(--ink-3); }
+  .seg button { height: 30px; padding: 0 12px; }
+  .agent { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .agent .on { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .expert { margin-top: 18px; border: 1.5px solid var(--ink); }
+  .expert .head { display: flex; align-items: center; gap: 12px; }
+  .expert .head h2 { font-size: 17px; }
+  .unlocks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+  .unlock { display: flex; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+  .unlock .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--surface); display: grid; place-items: center; flex: none; }
+  .unlock b { font-size: 13px; display: block; }
+  .unlock span { font-size: 12px; color: var(--ink-3); }
+  .nav .xp { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label xp">Expert <span class="tag accent" style="text-transform:none;letter-spacing:0">activé</span></div>
+      <a class="item" href="#" data-i="sliders">Éditeur</a>
+      <a class="item" href="#" data-i="layers">Blocs et templates</a>
+      <a class="item" href="#" data-i="folder">Bibliothèque d'assets</a>
+      <a class="item" href="#" data-i="code">Modèles et coûts</a>
+      <div class="foot"><a class="item on" href="08-expert.html" data-i="settings">Réglages</a></div>
+    </aside>
+
+    <main class="main">
+      <div class="page">
+        <h1>Réglages</h1>
+
+        <div class="card pad">
+          <div class="set"><div><b>Compte Studio</b><span class="d">Atelier Lumen · 18,40 € de crédits</span></div><a class="btn ghost sm" href="15-compte.html">Gérer</a></div>
+          <div class="set"><div><b>Assistant</b><span class="d">Celui qui fabrique tes créations</span></div><div class="agent"><span class="on"></span>Claude · ton abonnement est connecté</div></div>
+          <div class="set"><div><b>Qualité</b><span class="d">Choisit les modèles pour toi. Plus haut = plus long et plus cher.</span></div><div class="seg"><button>Rapide</button><button class="on">Équilibrée</button><button>Maximale</button></div></div>
+          <div class="set"><div><b>Budget par création</b><span class="d">Au-delà, Claude te demande avant de continuer</span></div><div class="seg"><button>2 €</button><button class="on">5 €</button><button>20 €</button></div></div>
+          <div class="set"><div><b>Dossier des livraisons</b><span class="d">Documents / Vidéos</span></div><button class="btn ghost sm">Changer</button></div>
+          <div class="set"><div><b>Me prévenir quand c'est prêt</b><span class="d">Notification du système à la fin d'un rendu</span></div><span class="toggle on"></span></div>
+        </div>
+
+        <div class="card pad expert">
+          <div class="head">
+            <span class="toggle on"></span>
+            <div><h2>Mode expert</h2><p class="faint small">Pour qui veut la main sur chaque détail. Tout ce qui existe aujourd'hui reste là.</p></div>
+          </div>
+          <div class="unlocks">
+            <div class="unlock"><span class="ic" data-i="sliders" data-size="sm"></span><div><b>Éditeur complet</b><span>Timeline, calques, keyframes, propriétés</span></div></div>
+            <div class="unlock"><span class="ic" data-i="film" data-size="sm"></span><div><b>Étapes détaillées</b><span>Brief, storyboard, médias, build, journaux</span></div></div>
+            <div class="unlock"><span class="ic" data-i="layers" data-size="sm"></span><div><b>Blocs et templates</b><span>Catalogue, familles, variables, itérations</span></div></div>
+            <div class="unlock"><span class="ic" data-i="code" data-size="sm"></span><div><b>Modèles et coûts</b><span>Catalogue, modèles par étape, usage</span></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

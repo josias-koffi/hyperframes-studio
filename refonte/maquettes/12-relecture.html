@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Relecture · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .canvas.top { place-items: start center; overflow: auto; }
+  .rev { width: 100%; max-width: 600px; display: grid; gap: 14px; }
+  .rev .card { padding: 18px 20px; }
+  .rev h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; }
+  .who { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .person { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+  .person .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .opt:first-of-type { border-top: 0; }
+  .opt .txt { flex: 1; }
+  .opt b { font-size: 13px; font-weight: 500; display: block; }
+  .opt span.d { font-size: 12px; color: var(--ink-3); }
+  .out { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 14px; background: var(--surface-2); border-radius: 14px; margin-top: 14px; }
+  .out .row { flex-wrap: wrap; } .out > div { min-width: 0; } .rev { min-width: 0; }
+  .out .file { width: 52px; height: 62px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--accent-ink); }
+  .rounds .rd { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .rounds .rd:first-of-type { border-top: 0; }
+  .fb { display: grid; gap: 8px; }
+  .fb .it { display: grid; grid-template-columns: auto 1fr; gap: 10px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .fb .it:first-child { border-top: 0; }
+  .quote-time { display: inline-flex; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; height: fit-content; }
+  .import { align-self: center; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <span class="crumb">/ <b>Résumé formation Community Building</b></span>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="12-relecture.html" style="background:var(--surface);color:var(--ink)">🎓 Résumé formation CM</a>
+      <a class="recent" href="04-retouches.html">🎬 Teaser lancement Nova</a>
+      <div class="foot">
+        <a class="item" href="11-en-cours.html" data-i="clock">En cours</a>
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main" style="overflow:hidden">
+      <div class="split">
+        <section class="chat">
+          <div class="chat-head">
+            <div class="steps"><span class="done">Idée</span><i></i><span class="done">Style</span><i></i><span class="done">Essai</span><i></i><span class="now">Relecture</span><i></i><span>Livraison</span></div>
+          </div>
+          <div class="thread">
+            <div class="msg-user">Envoie les épisodes 1 et 2 à Claire pour validation.</div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div class="txt"><p>C'est envoyé : Claire a reçu un lien de relecture à tes couleurs. Elle commente dans son navigateur, sans compte, et ses retours arrivent ici tout seuls.</p></div>
+            </div>
+            <div class="import" data-i="message" data-size="sm">Claire a ouvert le lien 2 fois et laissé 3 commentaires · hier 18 h 12</div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt"><p><b>Claire</b> approuve l'épisode 2 et demande <b>3 changements</b> sur l'épisode 1 :</p></div>
+                <div class="ai-card">
+                  <div class="fb">
+                    <div class="it"><span class="quote-time">0:12</span><span>« La voix démarre trop vite après le titre. »</span></div>
+                    <div class="it"><span class="quote-time">0:42</span><span>« Mettre le chiffre en jaune, c'est le message clé. »</span></div>
+                    <div class="it"><span class="quote-time">1:58</span><span>« Le personnage de droite fait trop jeune pour notre public. »</span></div>
+                  </div>
+                  <div class="actions">
+                    <a class="btn primary sm" href="04-retouches.html" data-i="check" data-size="sm">Tout appliquer</a>
+                    <button class="btn ghost sm">Un par un</button>
+                    <span class="faint small" style="align-self:center">1 image à refaire · 0,08 €</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-foot">
+            <div class="composer">
+              <div class="field"><span class="ph">Réponds à Claire ou demande-moi une correction…</span></div>
+              <div class="bar"><button class="btn quiet sm" data-i="paperclip" data-size="sm"></button><button class="btn quiet sm" data-i="mic" data-size="sm"></button><div class="spacer"></div><button class="send" data-i="arrowUp"></button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-head">
+            <h3>Relecture</h3>
+            <div class="spacer"></div>
+            <div class="seg"><button>Aperçu</button><button class="on">Relecture</button></div>
+          </div>
+          <div class="canvas top">
+            <div class="rev">
+              <div class="card">
+                <h2>Envoyer en relecture</h2>
+                <div class="who">
+                  <span class="person"><span class="av" style="background:#00965a">C</span>Claire · cliente</span>
+                  <span class="person"><span class="av" style="background:#6d28d9">M</span>Marc · manager</span>
+                  <span class="person" style="color:var(--ink-3)" data-i="plus" data-size="sm">Ajouter</span>
+                </div>
+                <div style="margin-top:14px">
+                  <div class="opt"><span class="toggle on"></span><div class="txt"><b>Ton logo d'agence sur la page</b><span class="d">La cliente voit ta marque, pas Studio</span></div></div>
+                  <div class="opt"><span class="toggle on"></span><div class="txt"><b>Filigrane « Version de relecture »</b><span class="d">Évite qu'une version non validée circule</span></div></div>
+                  <div class="opt"><span class="toggle"></span><div class="txt"><b>Autoriser le téléchargement</b><span class="d">Sinon, lecture seule</span></div></div>
+                </div>
+                <div class="opt"><span class="toggle on"></span><div class="txt"><b>Lien protégé</b><span class="d">Mot de passe envoyé à part · expire dans 30 jours</span></div></div>
+                <div class="out">
+                  <div class="file" style="font-size:18px">🔗</div>
+                  <div>
+                    <b style="font-size:13.5px">relecture.atelier-lumen.fr/r/k7f2q</b>
+                    <div class="faint small">Épisodes 1 et 2 · ton domaine, ton logo · stocké en Europe</div>
+                    <div class="row" style="margin-top:10px">
+                      <button class="btn primary sm" data-i="message" data-size="sm">Envoyer à Claire et Marc</button>
+                      <button class="btn ghost sm" data-i="copy" data-size="sm">Copier le lien</button>
+                      <a class="btn quiet sm" href="13-relecture-client.html">Voir comme la cliente</a>
+                    </div>
+                  </div>
+                </div>
+                <p class="faint small" style="margin-top:10px">Partage en ligne : 82 Mo · environ 0,01 € par mois, prélevés sur tes crédits. Hors ligne ? <a href="#" style="text-decoration:underline">Exporter un fichier de relecture</a>.</p>
+              </div>
+
+              <div class="card rounds">
+                <h3 style="margin-bottom:8px">Tours de relecture</h3>
+                <div class="rd"><span><b>Version 3</b> · Claire · ép. 2 approuvé, 3 changements sur l'ép. 1</span><span class="tag accent">à traiter</span></div>
+                <div class="rd"><span><b>Version 2</b> · Claire · « la voix fait robotique »</span><span class="tag ok">traité</span></div>
+                <div class="rd"><span><b>Version 1</b> · Marc · approuvé</span><span class="tag ok">traité</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mes créations · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page { padding: 36px 40px 60px; max-width: 1180px; }
+  .top { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+  .top h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; }
+  .search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; width: 280px; border-radius: 11px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-3); margin-left: auto; }
+  .filters { display: flex; gap: 6px; align-items: center; margin-bottom: 28px; }
+  .filters .sep { width: 1px; height: 20px; background: var(--line-strong); margin: 0 6px; }
+  .folder-h { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; }
+  .folder-h .faint { font-size: 12.5px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .c { position: relative; }
+  .c .thumb-v { aspect-ratio: 4/5; }
+  .c .t { margin-top: 8px; font-weight: 500; font-size: 13.5px; }
+  .c .s { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+  .c .hover { position: absolute; inset: 0 0 auto 0; aspect-ratio: 4/5; border-radius: 12px; background: rgb(24 24 27 / .55); display: grid; place-items: center; align-content: center; gap: 8px; opacity: 0; transition: opacity .15s; }
+  .c:hover .hover, .c.demo .hover { opacity: 1; }
+  .hover .btn { background: #fff; color: var(--ink); }
+  .hover .btn.dark { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / .5); }
+  .new-card { align-self: start; border: 1.5px dashed var(--line-strong); border-radius: 12px; aspect-ratio: 4/5; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--ink-2); font-size: 13px; }
+  .new-card .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--surface); display: grid; place-items: center; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item on" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Clients</div>
+      <a class="recent" href="07-marques.html"><span class="swatch" style="width:14px;height:14px;border-radius:4px;background:#ff5b2e"></span>Nova</a>
+      <a class="recent" href="07-marques.html"><span class="swatch" style="width:14px;height:14px;border-radius:4px;background:#00965a"></span>Maison Orée</a>
+      <a class="recent" href="07-marques.html"><span class="swatch" style="width:14px;height:14px;border-radius:4px;background:#1e3a8a"></span>Ville de Brume</a>
+      <div class="foot"><a class="item" href="08-expert.html" data-i="settings">Réglages</a></div>
+    </aside>
+
+    <main class="main">
+      <div class="page">
+        <div class="top">
+          <h1>Mes créations</h1>
+          <div class="search" data-i="search" data-size="sm">Rechercher</div>
+        </div>
+        <div class="filters">
+          <button class="chip on">Tout</button>
+          <button class="chip" data-i="film" data-size="sm">Vidéos</button>
+          <button class="chip" data-i="layers" data-size="sm">Carrousels</button>
+          <button class="chip" data-i="image" data-size="sm">Images</button>
+          <span class="sep"></span>
+          <button class="chip" data-i="copy" data-size="sm">Modèles réutilisables</button>
+        </div>
+
+        <div class="folder-h"><h3>Maison Orée</h3><span class="faint">Formation Community Building · 8 créations · 1 relecture en attente</span></div>
+        <div class="cards">
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-c"><span class="badge">Série · 6 ép.</span><span class="cap serif" style="font-size:22px">Les clés du Community Building</span><span class="dur">14:19</span></div><div class="t">Série animée</div><div class="s"><span class="tag ok">Livré</span>hier</div></a>
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-g"><span class="badge">Vidéo · 16:9</span><span class="cap" style="font-size:18px">Résumé 1 h 35</span><span class="dur">1:35:02</span></div><div class="t">Résumé de l'enregistrement</div><div class="s"><span class="tag ok">Livré</span>lundi</div></a>
+          <div class="c demo"><div class="thumb-v th-e"><span class="badge">Carrousel · 5</span><span class="cap" style="font-size:19px">90 · 9 · 1</span></div>
+            <div class="hover"><a class="btn sm" href="02-cadrage.html" data-i="copy" data-size="sm">Décliner</a><a class="btn sm dark" href="04-retouches.html">Ouvrir</a></div>
+            <div class="t">La règle des 90-9-1</div><div class="s"><span class="tag accent">Modèle</span>3 versions</div></div>
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-d"><span class="badge">Image · 1:1</span><span class="cap" style="font-size:18px">Atelier n°2 jeudi</span></div><div class="t">Visuel atelier n°2</div><div class="s"><span class="tag">Brouillon</span>12 nov.</div></a>
+          <a class="new-card" href="02-cadrage.html"><span class="ic" data-i="plus"></span>Nouvelle pour ce client</a>
+        </div>
+
+        <div class="folder-h"><h3>Nova</h3><span class="faint">Campagne de lancement · 4 créations</span></div>
+        <div class="cards">
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-a"><span class="badge">Vidéo · 9:16</span><span class="cap" style="font-size:24px">Nova arrive.</span><span class="dur">0:15</span></div><div class="t">Teaser 15 s</div><div class="s"><span class="tag accent">À retoucher</span>il y a 2 h</div></a>
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-b"><span class="badge">Vidéo · 16:9</span><span class="cap" style="font-size:18px">Découvrir Nova en 60 s</span><span class="dur">1:00</span></div><div class="t">Démo produit</div><div class="s"><span class="tag ok">Livré</span>3 nov.</div></a>
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-f"><span class="badge">Carrousel · 7</span><span class="cap" style="font-size:18px">7 raisons d'essayer</span></div><div class="t">Carrousel LinkedIn</div><div class="s"><span class="tag ok">Livré</span>2 nov.</div></a>
+          <a class="c" href="04-retouches.html"><div class="thumb-v th-a"><span class="badge">Image · 4:5</span><span class="cap" style="font-size:18px">-20 % ce week-end</span></div><div class="t">Promo</div><div class="s"><span class="tag accent">Modèle</span>12 versions</div></a>
+          <a class="new-card" href="02-cadrage.html"><span class="ic" data-i="plus"></span>Nouvelle pour ce client</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

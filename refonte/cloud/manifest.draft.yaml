@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/josias-koffi/infra/main/schema/manifest.v1.json
+# BROUILLON du manifest « Studio Cloud » pour la stack infra (Dokploy + Cloudflare).
+# À placer dans .deploy/manifest.yaml quand l'API cloud existera : pas avant, un push sur develop déploierait.
+# Domaines provisoires (studio.example) : à remplacer par le vrai domaine, dans une zone de infra/zones/zones.yaml.
+apiVersion: deploy/v1
+name: studio
+description: Studio Cloud — comptes, crédits, proxy IA et partage en ligne de HyperFrames Studio
+mode: services
+
+# Saisis par un humain dans l'environnement GitHub studio-<env> du repo infra.
+secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, OPENROUTER_API_KEY, FAL_KEY]
+# Créés une fois par infra.
+generate: [SESSION_SECRET, SHARE_SIGNING_SECRET]
+
+apps:
+  # API NestJS : comptes et équipes, crédits (journal d'usage + Stripe), proxy IA avec commission,
+  # liens de partage (URL signées vers R2), commentaires de relecture (SSE vers l'app de bureau).
+  api:
+    image: ghcr.io/josias-koffi/studio-cloud-api
+    port: 3000
+    domain: api
+    healthcheck: /health
+    uses: [db, shares, mail]          # DATABASE_URL, S3_* (bucket R2 limité), RESEND_API_KEY
+    resources: { cpus: 1, memory: 1g }
+  # Page publique de relecture (lien client, sans compte) : lecteur, commentaires horodatés, approbation.
+  review:
+    image: ghcr.io/josias-koffi/studio-cloud-review
+    port: 3000
+    domain: review
+    healthcheck: /health
+    uses: [api]                       # API_URL, API_INTERNAL_URL
+    secrets: [SHARE_SIGNING_SECRET]
+    resources: { cpus: 0.5, memory: 512m }
+
+databases:
+  db: { type: postgres, version: 16-alpine, database: studio, user: studio, resources: { memory: 512m } }
+
+buckets:
+  # R2 studio-<env>-shares, juridiction UE (RGPD), token qui ne lit et n'écrit que ce bucket.
+  # Les vidéos ne transitent jamais par l'API : envoi et lecture par URL signées.
+  shares: {}
+
+mail: {}                              # liens magiques de connexion, invitations, avis de relecture
+
+environments:
+  production:
+    branch: main
+    deploy: manual
+    domains: { api: api.studio.example, review: review.studio.example }
+  staging:
+    branch: develop
+    domains: { api: api-staging.studio.example, review: review-staging.studio.example }
+    overrides:
+      apps: { api: { resources: { memory: 512m } } }

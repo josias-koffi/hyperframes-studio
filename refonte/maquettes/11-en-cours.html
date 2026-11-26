@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>En cours · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page { padding: 36px 40px 60px; max-width: 1120px; display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+  .page h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; }
+  .now { padding: 20px; display: grid; grid-template-columns: 150px 1fr; gap: 20px; }
+  .now .thumb-v { aspect-ratio: 16/10; }
+  .now h2 { font-size: 17px; }
+  .big-bar { height: 8px; border-radius: 99px; background: var(--surface-2); margin: 14px 0 8px; overflow: hidden; }
+  .big-bar i { display: block; height: 100%; width: 64%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #ff8a5c); }
+  .sub { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); }
+  .phases { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .phases .tag.on { background: var(--accent-soft); color: var(--accent-ink); }
+  .list { margin-top: 22px; }
+  .list h3 { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .job { display: grid; grid-template-columns: 64px 1fr auto auto; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .job:first-child { border-top: 0; }
+  .job .thumb-v { aspect-ratio: 16/10; border-radius: 8px; }
+  .job b { font-size: 13.5px; font-weight: 500; display: block; }
+  .job span.d { font-size: 12px; color: var(--ink-3); }
+  .grip { color: var(--ink-3); letter-spacing: -2px; cursor: grab; }
+  .side { display: grid; gap: 14px; }
+  .side .card { padding: 18px; }
+  .meter { display: grid; gap: 4px; margin-top: 10px; }
+  .meter .lbl { display: flex; font-size: 12.5px; color: var(--ink-2); }
+  .meter .lbl span:last-child { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .meter .tr { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .meter .tr i { display: block; height: 100%; border-radius: 99px; background: var(--ink-2); }
+  .cost { font-family: var(--serif); font-size: 36px; line-height: 1; margin-top: 8px; }
+  .toast { position: absolute; right: 22px; bottom: 22px; width: 330px; background: var(--ink); color: #fff; border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 56px 1fr; gap: 12px; box-shadow: var(--shadow-lg); }
+  .toast .thumb-v { aspect-ratio: 1; border-radius: 10px; }
+  .toast b { font-size: 13.5px; }
+  .toast p { font-size: 12px; opacity: .7; }
+  .toast .row { margin-top: 8px; }
+  .toast .btn { height: 28px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="foot">
+        <a class="item on" href="11-en-cours.html" data-i="clock">En cours <span class="tag accent" style="margin-left:auto">4</span></a>
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main" style="position:relative">
+      <div class="page">
+        <h1>En cours <span class="faint" style="font-family:var(--sans);font-size:14px">Tu peux fermer Studio : le travail reprend à la réouverture.</span></h1>
+
+        <div>
+          <div class="card now">
+            <div class="thumb-v th-c"><span class="cap serif" style="font-size:15px">Épisode 3</span></div>
+            <div>
+              <div class="row"><h2>Épisode 3 · Trouver son « pourquoi »</h2><div class="spacer"></div><button class="btn ghost sm">Pause</button></div>
+              <p class="faint small">Résumé formation Community Building</p>
+              <div class="big-bar"><i></i></div>
+              <div class="sub"><span><b>64 %</b></span><span>encore ~6 min</span><span>fin vers 15 h 42</span></div>
+              <div class="phases">
+                <span class="tag ok">✓ Voix</span><span class="tag ok">✓ Animations</span><span class="tag ok">✓ Contrôle qualité</span><span class="tag on">Rendu de l'image</span><span class="tag">Son et finitions</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="list">
+            <h3>Ensuite <span class="faint small" style="font-weight:400">· fais glisser pour changer l'ordre</span></h3>
+            <div class="card">
+              <div class="job"><div class="thumb-v th-g"></div><div><b>Épisode 4 · Animer au quotidien</b><span class="d">Résumé formation CM · ~12 min</span></div><span class="faint small">gratuit</span><span class="grip">⋮⋮</span></div>
+              <div class="job"><div class="thumb-v th-a"></div><div><b>Teaser Nova · déclinaison 9:16</b><span class="d">Lancement Nova · ~3 min</span></div><span class="faint small">gratuit</span><span class="grip">⋮⋮</span></div>
+              <div class="job"><div class="thumb-v th-f"></div><div><b>Personnages pour l'épisode 5 (6 images)</b><span class="d">Génération d'images en ligne</span></div><span class="tag accent">0,42 $ · à confirmer</span><span class="grip">⋮⋮</span></div>
+            </div>
+          </div>
+
+          <div class="list">
+            <h3>Terminé aujourd'hui</h3>
+            <div class="card">
+              <div class="job"><div class="thumb-v th-e"></div><div><b>Épisode 2 · Les 3 signes</b><span class="d">2 min 31 · contrôle qualité ✓</span></div><span class="faint small">14 h 58</span><a class="btn ghost sm" href="04-retouches.html">Voir</a></div>
+              <div class="job"><div class="thumb-v th-c"></div><div><b>Épisode 1 · Pourquoi une communauté ?</b><span class="d">2 min 20 · contrôle qualité ✓</span></div><span class="faint small">14 h 31</span><a class="btn ghost sm" href="04-retouches.html">Voir</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h3>Ton ordinateur</h3>
+            <div class="meter"><div class="lbl"><span>Processeur réservé à Studio</span><span>4 cœurs sur 8</span></div><div class="tr"><i style="width:50%"></i></div></div>
+            <div class="meter"><div class="lbl"><span>Mémoire</span><span>6,1 / 8 Go</span></div><div class="tr"><i style="width:76%"></i></div></div>
+            <div class="meter"><div class="lbl"><span>Disque libre</span><span>48 Go</span></div><div class="tr"><i style="width:30%;background:var(--ok)"></i></div></div>
+            <p class="faint small" style="margin-top:12px">Studio fait une chose lourde à la fois, pour que le reste de ton ordinateur reste fluide.</p>
+            <div class="row" style="margin-top:10px"><span class="small">Accélérer quand je ne m'en sers pas</span><div class="spacer"></div><span class="toggle on"></span></div>
+          </div>
+          <div class="card">
+            <h3>Dépensé ce mois-ci</h3>
+            <div class="cost">3,86 $</div>
+            <p class="faint small" style="margin-top:6px">sur un plafond de 20 $ · voix et rendus gratuits</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast">
+        <div class="thumb-v th-e"></div>
+        <div><b>Épisode 2 prêt</b><p>2 min 31 · contrôle qualité réussi</p><div class="row"><a class="btn accent" href="04-retouches.html">Regarder</a><button class="btn" style="color:#fff;opacity:.7">Plus tard</button></div></div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

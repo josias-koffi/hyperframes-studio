@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Accueil · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .home { max-width: 820px; margin: 0 auto; padding: 72px 32px 48px; }
+  .hello { text-align: center; margin-bottom: 30px; }
+  .hello .muted { font-size: 16px; margin-top: 12px; }
+  .ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .brand-pick { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 6px; border-radius: 10px; background: var(--surface-2); font-size: 13px; color: var(--ink-2); }
+  .brand-pick .dot { width: 20px; height: 20px; border-radius: 6px; background: conic-gradient(#00965a 0 50%, #f5c400 0 75%, #fff 0); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
+  .section-head { display: flex; align-items: baseline; margin: 52px 0 14px; }
+  .section-head a { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+  .recents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .rc .thumb-v { aspect-ratio: 4/5; }
+  .rc .t { margin-top: 8px; font-weight: 500; font-size: 13.5px; }
+  .rc .s { font-size: 12px; color: var(--ink-3); }
+  .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .start .card { padding: 16px; display: flex; gap: 12px; align-items: flex-start; box-shadow: none; }
+  .start .card:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .start .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+  .start p { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item on" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="04-retouches.html">🎬 Teaser lancement Nova</a>
+      <a class="recent" href="04-retouches.html">🎓 Résumé formation CM</a>
+      <a class="recent" href="04-retouches.html">🖼️ Carrousel 5 conseils</a>
+      <a class="recent" href="04-retouches.html">📣 Annonce webinar</a>
+      <div class="foot">
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="home">
+        <div class="hello">
+          <h1 class="display">Qu'est-ce qu'on <em>crée</em> aujourd'hui&nbsp;?</h1>
+          <p class="muted">Décris la demande de ton client comme à un collègue. Glisse ses fichiers si tu en as.</p>
+        </div>
+
+        <div class="composer">
+          <div class="field"><span class="ph">Ex. : « Un résumé vidéo de 2 minutes de ma formation, à partir de l'enregistrement, pour LinkedIn »</span></div>
+          <div class="bar">
+            <button class="btn quiet sm" data-i="paperclip" data-size="sm">Fichiers</button>
+            <button class="btn quiet sm" data-i="mic" data-size="sm">Dicter</button>
+            <span class="brand-pick"><span class="dot"></span>Client : Nova</span>
+            <div class="spacer"></div>
+            <a class="send" href="02-cadrage.html" data-i="arrowUp"></a>
+          </div>
+        </div>
+
+        <div class="ideas">
+          <button class="chip">🎬 Teaser produit 15 s</button>
+          <button class="chip">🎓 Résumé de formation</button>
+          <button class="chip">🖼️ Carrousel LinkedIn</button>
+          <button class="chip">✂️ Sous-titrer une vidéo</button>
+          <button class="chip">📣 Annonce d'événement</button>
+        </div>
+
+        <div class="section-head"><h3>Continuer</h3><a href="06-creations.html">Tout voir →</a></div>
+        <div class="recents">
+          <a class="rc" href="04-retouches.html">
+            <div class="thumb-v th-a"><span class="badge">Vidéo · 9:16</span><span class="cap" style="font-size:22px">Nova arrive.</span><span class="dur">0:15</span></div>
+            <div class="t">Teaser lancement Nova</div><div class="s">À retoucher · il y a 2 h</div>
+          </a>
+          <a class="rc" href="04-retouches.html">
+            <div class="thumb-v th-d"><span class="badge">Vidéo · 16:9</span><span class="cap serif" style="font-size:24px">Les clés du Community Building</span><span class="dur">2:14</span></div>
+            <div class="t">Résumé formation CM</div><div class="s">Livré · hier</div>
+          </a>
+          <a class="rc" href="04-retouches.html">
+            <div class="thumb-v th-c"><span class="badge">Carrousel · 5</span><span class="cap" style="font-size:20px">5 conseils pour animer ta communauté</span></div>
+            <div class="t">Carrousel 5 conseils</div><div class="s">Livré · lundi</div>
+          </a>
+          <a class="rc" href="04-retouches.html">
+            <div class="thumb-v th-b"><span class="badge">Image · 1:1</span><span class="cap" style="font-size:20px">Webinar jeudi 18 h</span></div>
+            <div class="t">Annonce webinar</div><div class="s">Brouillon · lundi</div>
+          </a>
+        </div>
+
+        <div class="section-head"><h3>Ou pars d'ici</h3></div>
+        <div class="start">
+          <a class="card" href="02-cadrage.html"><span class="ic" data-i="film"></span><div><h3>J'ai une vidéo</h3><p>Claude la découpe, la sous-titre ou l'habille.</p></div></a>
+          <a class="card" href="02-cadrage.html"><span class="ic" data-i="book"></span><div><h3>J'ai un texte</h3><p>Article, notes, transcription : Claude en fait une vidéo.</p></div></a>
+          <a class="card" href="06-creations.html"><span class="ic" data-i="copy"></span><div><h3>Refaire une création</h3><p>Même style, nouveaux textes, en un message.</p></div></a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

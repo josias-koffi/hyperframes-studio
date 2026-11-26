@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Compte et crédits · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page { padding: 36px 40px 60px; max-width: 1140px; }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .top h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; }
+  .agency { width: 48px; height: 48px; border-radius: 50%; background: #1e293b; color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 26px; }
+  .layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+  .card.pad { padding: 20px 22px; }
+  .card h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .card h3 .spacer { flex: 1; }
+  .balance { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+  .amount { font-family: var(--serif); font-size: 56px; line-height: 1; }
+  .packs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .packs .chip { height: 38px; padding: 0 16px; font-weight: 500; }
+  .set { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  .set b { font-size: 13px; font-weight: 500; display: block; }
+  .set span.d { font-size: 12px; color: var(--ink-3); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--ink-3); padding: 0 0 8px; }
+  th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td { padding: 10px 0; border-top: 1px solid var(--line); }
+  td .d { display: block; font-size: 11.5px; color: var(--ink-3); }
+  tr.total td { font-weight: 600; }
+  .info { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--ok-soft); color: #14532d; font-size: 12.5px; margin-bottom: 18px; }
+  .member { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .member:first-of-type { border-top: 0; }
+  .member .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; }
+  .meter .tr { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0 4px; }
+  .meter .tr i { display: block; height: 100%; border-radius: 99px; background: var(--ink-2); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .kpi b { font-size: 18px; display: block; }
+  .kpi span { font-size: 11.5px; color: var(--ink-3); }
+  .inv { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .inv:first-of-type { border-top: 0; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="foot">
+        <a class="item" href="11-en-cours.html" data-i="clock">En cours</a>
+        <a class="item on" href="15-compte.html" data-i="card">Compte</a>
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page">
+        <div class="top">
+          <span class="agency">L</span>
+          <div><h1>Atelier Lumen</h1><p class="faint small">Compte Studio · 3 membres · données hébergées en Europe</p></div>
+        </div>
+
+        <div class="info" data-i="sparkles" data-size="sm">Tu utilises ton abonnement Claude : l'IA ne passe pas par tes crédits. Ils servent au partage en ligne et aux médias générés (voix, images).</div>
+
+        <div class="layout">
+          <div class="grid">
+            <div class="card pad">
+              <h3>Crédits</h3>
+              <div class="balance">
+                <div><div class="amount">18,40 €</div><p class="faint small" style="margin-top:6px">environ 3 semaines à ton rythme</p></div>
+                <div>
+                  <div class="faint small" style="margin-bottom:8px">Recharger</div>
+                  <div class="packs"><button class="chip">10 €</button><button class="chip on">25 €</button><button class="chip">50 €</button><button class="chip">Autre</button></div>
+                  <p class="faint small" style="margin-top:8px" data-i="lock" data-size="sm">Paiement sécurisé par Stripe : Studio ne voit jamais ta carte.</p>
+                </div>
+              </div>
+              <div style="margin-top:14px">
+                <div class="set"><div><b>Recharge automatique</b><span class="d">Sous 5 €, recharger 25 €</span></div><span class="toggle on"></span></div>
+                <div class="set"><div><b>Plafond mensuel</b><span class="d">Au-delà, Studio demande avant de continuer</span></div><div class="seg"><button>30 €</button><button class="on">60 €</button><button>Aucun</button></div></div>
+              </div>
+            </div>
+
+            <div class="card pad">
+              <h3>Ce mois-ci <span class="spacer"></span><span class="tag">commission affichée sur chaque ligne</span></h3>
+              <table>
+                <thead><tr><th>Usage</th><th class="n">Fournisseur</th><th class="n">Commission</th><th class="n">Total</th></tr></thead>
+                <tbody>
+                  <tr><td>Partage en ligne<span class="d">2,1 Go stockés · 412 vues de relecture</span></td><td class="n">0,08 €</td><td class="n">0,01 €</td><td class="n">0,09 €</td></tr>
+                  <tr><td>Images générées<span class="d">18 personnages et décors</span></td><td class="n">1,16 €</td><td class="n">0,17 €</td><td class="n">1,33 €</td></tr>
+                  <tr><td>Voix off<span class="d">14 min · voix gratuite</span></td><td class="n">0,00 €</td><td class="n">0,00 €</td><td class="n">0,00 €</td></tr>
+                  <tr><td>Modèles d'IA<span class="d">via ton abonnement Claude</span></td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+                  <tr class="total"><td>Total</td><td class="n">1,24 €</td><td class="n">0,18 €</td><td class="n">1,42 €</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card pad">
+              <h3>Équipe <span class="spacer"></span><button class="btn quiet sm" data-i="plus" data-size="sm">Inviter</button></h3>
+              <div class="member"><span class="av" style="background:#1e293b">L</span><div>Léa<div class="faint small">toi</div></div><span class="tag">Admin</span></div>
+              <div class="member"><span class="av" style="background:#ff5b2e">T</span><div>Tom<div class="faint small">créateur</div></div><span class="tag">Créateur</span></div>
+              <div class="member"><span class="av" style="background:#6d28d9">M</span><div>Marc<div class="faint small">valide avant envoi au client</div></div><span class="tag">Relecteur</span></div>
+              <p class="faint small" style="margin-top:10px">L'équipe partage les clients, leurs chartes et les relectures.</p>
+            </div>
+
+            <div class="card pad">
+              <h3>Partage en ligne</h3>
+              <div class="meter"><div class="row small"><span>Stockage</span><div class="spacer"></div><span class="faint">2,1 Go</span></div><div class="tr"><i style="width:21%"></i></div></div>
+              <div class="kpis">
+                <div class="kpi"><b>6</b><span>liens actifs</span></div>
+                <div class="kpi"><b>412</b><span>vues ce mois</span></div>
+                <div class="kpi"><b>UE</b><span>région</span></div>
+              </div>
+              <div class="set" style="margin-top:12px"><div><b>Domaine de relecture</b><span class="d">relecture.atelier-lumen.fr</span></div><span class="tag ok">vérifié</span></div>
+              <div class="set"><div><b>Suppression automatique</b><span class="d">Liens expirés effacés après 90 jours</span></div><span class="toggle on"></span></div>
+            </div>
+
+            <div class="card pad">
+              <h3>Factures</h3>
+              <div class="inv" data-i="download" data-size="sm">Recharge 25 € · 12 nov. 2026<div class="spacer"></div><span class="faint small">PDF</span></div>
+              <div class="inv" data-i="download" data-size="sm">Recharge 25 € · 18 oct. 2026<div class="spacer"></div><span class="faint small">PDF</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

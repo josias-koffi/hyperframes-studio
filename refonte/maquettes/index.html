@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refonte Studio · Maquettes</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  body { background: var(--bg); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 72px 32px; }
+  .wrap .display { font-size: 60px; max-width: 760px; }
+  .lead { font-size: 17px; color: var(--ink-2); max-width: 640px; margin-top: 16px; }
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 40px 0 56px; }
+  .principles .card { padding: 18px; box-shadow: none; }
+  .principles b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .principles p { font-size: 13px; color: var(--ink-2); }
+  .screens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .screen { display: flex; gap: 16px; align-items: center; padding: 16px; }
+  .screen:hover { border-color: var(--line-strong); }
+  .screen .num { font-family: var(--serif); font-size: 40px; width: 44px; color: var(--accent); line-height: 1; }
+  .screen b { font-size: 15px; display: block; }
+  .screen p { font-size: 13px; color: var(--ink-2); }
+  .screen .ico { margin-left: auto; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag accent">Le studio des agences · open source (AGPL)</span>
+  <h1 class="display" style="margin-top:18px">Une conversation, <em>un aperçu</em>, une vidéo.</h1>
+  <p class="lead">Pour les agences et les équipes marketing : on décrit la demande du client, Claude cadre, propose, fait un essai, puis livre ; le client relit et valide en ligne, à tes couleurs. Les étapes, les blocs et l'éditeur restent derrière, pour Claude et pour les experts.</p>
+
+  <div class="principles">
+    <div class="card"><b>Zéro formulaire</b><p>On décrit son idée. Claude ne pose que les questions qui manquent, avec des réponses à cliquer.</p></div>
+    <div class="card"><b>On voit avant de payer</b><p>Un essai de 20 s valide le style et la voix avant de fabriquer le reste.</p></div>
+    <div class="card"><b>Ça apprend</b><p>Chaque retour (« texte trop petit ») devient une règle de la marque, réutilisée ensuite.</p></div>
+  </div>
+
+  <div class="screens">
+    <a class="card screen" href="01-accueil.html"><span class="num">1</span><div><b>Accueil</b><p>Une seule question : qu'est-ce qu'on crée ?</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="02-cadrage.html"><span class="num">2</span><div><b>Cadrage</b><p>Questions à cliquer, trois pistes de style, brief visible.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="03-plan.html"><span class="num">3</span><div><b>Plan et essai</b><p>Le plan dans la conversation, un essai court à droite.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="04-retouches.html"><span class="num">4</span><div><b>Retouches</b><p>On clique sur la vidéo pour commenter, Claude corrige.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="05-livraison.html"><span class="num">5</span><div><b>Livraison</b><p>Formats, déclinaisons, sous-titres, en une fenêtre.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="06-creations.html"><span class="num">6</span><div><b>Mes créations</b><p>Tout au même endroit, rangé par dossier.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="07-marques.html"><span class="num">7</span><div><b>Clients</b><p>Charte de chaque client, voix et règles apprises.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="08-expert.html"><span class="num">8</span><div><b>Réglages et mode expert</b><p>Trois réglages simples, et l'existant derrière un interrupteur.</p></div><span data-i="chevron"></span></a>
+  </div>
+
+  <h2 style="margin:48px 0 14px">Pour en faire un produit</h2>
+  <div class="screens">
+    <a class="card screen" href="09-bienvenue.html"><span class="num">9</span><div><b>Premier lancement</b><p>Essai, assistant IA en un clic, poste préparé, marque depuis le site.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="10-sources.html"><span class="num">10</span><div><b>Sources</b><p>Enregistrements et documents transcrits sur le poste, thèmes, confidentialité.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="11-en-cours.html"><span class="num">11</span><div><b>En cours</b><p>File de travail, durée restante, état de l'ordinateur, dépenses.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="12-relecture.html"><span class="num">12</span><div><b>Relecture</b><p>Un lien de relecture à ton domaine et ton logo ; les retours reviennent dans le fil.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="13-relecture-client.html"><span class="num">13</span><div><b>Côté cliente</b><p>Elle regarde, commente à l'instant voulu, approuve. En ligne, sans compte.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="14-retouche-directe.html"><span class="num">14</span><div><b>Retouche directe</b><p>Corriger un mot ou déplacer une scène à la main, sans l'agent.</p></div><span data-i="chevron"></span></a>
+    <a class="card screen" href="15-compte.html"><span class="num">15</span><div><b>Compte et crédits</b><p>Crédits, commission affichée, équipe, partage en ligne, factures.</p></div><span data-i="chevron"></span></a>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

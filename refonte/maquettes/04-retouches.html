@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Retouches · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .player .frame { width: 660px; aspect-ratio: 16/9; }
+  .wall { position: absolute; inset: 0; background: #fbfaf6; }
+  .postit { position: absolute; padding: 14px; box-shadow: 0 6px 14px rgb(0 0 0 / .12); color: #1c1917; }
+  .comment-pin { position: absolute; display: flex; align-items: center; gap: 8px; }
+  .comment-pin .dot { width: 26px; height: 26px; border-radius: 50% 50% 50% 3px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 4px 10px rgb(255 91 46 / .4); }
+  .comment-pin .bubble { background: var(--ink); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; }
+  .eps { display: flex; gap: 6px; padding: 0 18px 12px; background: var(--bg); border-bottom: 1px solid var(--line); overflow: auto; }
+  .ep { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; white-space: nowrap; }
+  .ep .thumb-v { width: 38px; height: 24px; border-radius: 5px; }
+  .ep.on { border-color: var(--ink); }
+  .ep .st { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .ep .st.wip { background: var(--accent); animation: pulse 1.4s infinite; }
+  .quote-time { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; margin-right: 6px; }
+  .diff { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .diff .thumb-v { aspect-ratio: 16/9; }
+  .diff .lbl { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+  .versions { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+  .versions b { color: var(--ink); font-weight: 500; }
+  .hint { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <span class="crumb">/ <b>Résumé formation Community Building</b></span>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="04-retouches.html" style="background:var(--surface);color:var(--ink)">🎓 Résumé formation CM</a>
+      <a class="recent" href="04-retouches.html">🎬 Teaser lancement Nova</a>
+      <div class="foot"><a class="item" href="08-expert.html" data-i="settings">Réglages</a></div>
+    </aside>
+
+    <main class="main" style="overflow:hidden">
+      <div class="split">
+        <section class="chat">
+          <div class="chat-head">
+            <div class="steps">
+              <span class="done">Idée</span><i></i><span class="done">Style</span><i></i><span class="done">Essai</span><i></i><span class="now">Vidéo</span><i></i><span>Livraison</span>
+            </div>
+          </div>
+
+          <div class="thread">
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div class="txt"><p>L'<b>épisode 1</b> est prêt (2 min 20). Les épisodes 2 à 6 se fabriquent en arrière-plan, dans le même style et avec la même voix.</p><p>Pour corriger quelque chose, clique directement sur la vidéo à l'endroit voulu, ou écris-moi.</p></div>
+            </div>
+
+            <div class="msg-user"><span class="quote-time" style="background:rgb(255 255 255 / .15);color:#ffb59c">0:42</span>Le texte de la fiche verte est trop petit, et on la voit trop peu de temps.</div>
+
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt"><p>Corrigé : texte agrandi de 30 % et fiche visible 2 s de plus. J'ai décalé la suite pour garder la voix synchronisée.</p></div>
+                <div class="ai-card">
+                  <div class="diff">
+                    <div><div class="thumb-v th-e" style="display:grid;place-items:center"><span style="font-size:9px;color:#57534e">Audience écoute…</span></div><div class="lbl">Avant</div></div>
+                    <div><div class="thumb-v th-e" style="display:grid;place-items:center"><span style="font-size:15px;font-weight:700;color:#00965a">Audience écoute…</span></div><div class="lbl">Après · version 3</div></div>
+                  </div>
+                  <div class="actions">
+                    <button class="btn ghost sm" data-i="refresh" data-size="sm">Revenir à la version 2</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg-user">Parfait. Et pour les autres épisodes aussi, garde cette taille.</div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div class="txt"><p>Noté, et retenu dans ta marque <b>Nova</b> : <i>« textes des fiches : 28 px minimum »</i>. Je m'en servirai aussi pour tes prochaines vidéos.</p></div>
+            </div>
+          </div>
+
+          <div class="chat-foot">
+            <div class="composer">
+              <div class="field"><span class="quote-time">1:05</span><span class="ph">Que veux-tu changer à ce moment ?</span></div>
+              <div class="bar">
+                <button class="btn quiet sm" data-i="paperclip" data-size="sm"></button>
+                <button class="btn quiet sm" data-i="mic" data-size="sm"></button>
+                <div class="spacer"></div>
+                <button class="send" data-i="arrowUp"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-head">
+            <h3>Épisode 1 · Pourquoi une communauté ?</h3>
+            <div class="versions"><b>v3</b> · 2:20</div>
+            <div class="spacer"></div>
+            <a class="btn quiet sm" href="08-expert.html" data-i="sliders" data-size="sm">Éditeur avancé</a>
+            <a class="btn primary sm" href="05-livraison.html" data-i="download" data-size="sm">Livrer</a>
+          </div>
+          <div class="eps" style="padding-top:2px">
+            <span class="ep on"><span class="thumb-v th-c"></span>Ép. 1<span class="st"></span></span>
+            <span class="ep"><span class="thumb-v th-e"></span>Ép. 2<span class="st"></span></span>
+            <span class="ep"><span class="thumb-v th-c"></span>Ép. 3<span class="st wip"></span></span>
+            <span class="ep"><span class="thumb-v th-g"></span>Ép. 4<span class="faint">en attente</span></span>
+            <span class="ep"><span class="thumb-v th-g"></span>Ép. 5</span>
+            <span class="ep"><span class="thumb-v th-g"></span>Ép. 6</span>
+            <span class="ep"><span class="thumb-v th-g"></span>Film complet</span>
+          </div>
+          <div class="canvas">
+            <div>
+              <div class="player">
+                <div class="frame">
+                  <div class="wall">
+                    <div class="postit" style="left:8%;top:16%;width:38%;background:#fde68a;transform:rotate(-2deg);font-family:var(--serif);font-size:28px;line-height:1.05">Les 3 signes d'une vraie communauté</div>
+                    <div class="postit" style="right:9%;top:14%;width:36%;background:#fff;border-top:6px solid #00965a;transform:rotate(1.5deg);font-size:19px;line-height:1.3">
+                      <b style="color:#00965a">1.</b> Les membres se répondent<br /><b style="color:#00965a">2.</b> Ils reviennent sans relance<br /><b style="color:#00965a">3.</b> Ils accueillent les nouveaux
+                    </div>
+                    <div class="comment-pin" style="left:10%;top:66%"><span class="dot">1</span><span class="bubble">Ajouter le logo du club de course ?</span></div>
+                  </div>
+                </div>
+                <div class="scrub">
+                  <span class="play"></span>
+                  <div class="track">
+                    <div class="sc" style="--w:12">Accroche</div><div class="sc" style="--w:24">Audience…</div><div class="sc on" style="--w:28">3 signes</div><div class="sc" style="--w:18">Quiz</div><div class="sc" style="--w:30">…</div>
+                    <span class="head-line" style="left:46%"></span><span class="pin" style="left:44%"></span>
+                  </div>
+                  <span class="time">1:05 / 2:20</span>
+                </div>
+              </div>
+              <div class="hint" data-i="message" data-size="sm">Clique sur l'image pour poser un commentaire à cet instant</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

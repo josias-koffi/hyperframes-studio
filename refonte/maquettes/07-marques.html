@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clients · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .page { padding: 36px 40px 60px; max-width: 1120px; }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .mark { width: 56px; height: 56px; border-radius: 16px; background: #00965a; display: grid; place-items: center; color: #fff; font-family: var(--serif); font-size: 30px; }
+  .top h1 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; }
+  .brands { display: flex; gap: 6px; margin-left: 20px; }
+  .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+  .card.pad { padding: 20px; }
+  .card h3 { margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .spacer { flex: 1; }
+  .colors { display: flex; gap: 12px; }
+  .col { text-align: left; }
+  .col .sw { width: 72px; height: 56px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  .col b { display: block; font-size: 12.5px; margin-top: 6px; font-weight: 500; }
+  .col span { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .font { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .font .aa { font-size: 34px; line-height: 1; }
+  .font b { display: block; font-size: 12.5px; margin-top: 8px; font-weight: 500; }
+  .font span { font-size: 11.5px; color: var(--ink-3); }
+  .voice { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+  .voice + .voice { margin-top: 8px; }
+  .voice .play { width: 30px; height: 30px; }
+  .wave { flex: 1; height: 24px; display: flex; align-items: center; gap: 2px; }
+  .wave i { flex: 1; background: var(--line-strong); border-radius: 2px; }
+  .voice.on { border-color: var(--ink); }
+  .voice.on .wave i { background: var(--ink-2); }
+  .rules { display: grid; gap: 2px; }
+  .rule { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rule:first-child { border-top: 0; }
+  .rule p { font-size: 13.5px; }
+  .rule .from { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .check-row { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--ok-soft); border-radius: 12px; color: #14532d; font-size: 13px; margin-top: 14px; }
+  .upload { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1.5px dashed var(--line-strong); border-radius: 12px; }
+  .upload .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item on" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="foot"><a class="item" href="08-expert.html" data-i="settings">Réglages</a></div>
+    </aside>
+
+    <main class="main">
+      <div class="page">
+        <div class="top">
+          <span class="mark">N</span>
+          <div><h1>Nova</h1><p class="faint small">Client depuis septembre · 12 créations · charte appliquée automatiquement</p></div>
+          <div class="brands"><button class="chip on">Nova</button><button class="chip">Maison Orée</button><button class="chip">Ville de Brume</button><button class="chip" data-i="plus" data-size="sm">Nouveau client</button></div>
+        </div>
+
+        <div class="layout">
+          <div class="grid">
+            <div class="card pad">
+              <h3>Couleurs <span class="spacer"></span><button class="btn quiet sm" data-i="pencil" data-size="sm">Modifier</button></h3>
+              <div class="colors">
+                <div class="col"><div class="sw" style="background:#00965a"></div><b>Vert principal</b><span>#00965A · dominant</span></div>
+                <div class="col"><div class="sw" style="background:#f5c400"></div><b>Jaune</b><span>#F5C400 · accents</span></div>
+                <div class="col"><div class="sw" style="background:#ffffff"></div><b>Fond</b><span>#FFFFFF</span></div>
+                <div class="col"><div class="sw" style="background:#1c1917"></div><b>Texte</b><span>#1C1917</span></div>
+              </div>
+              <div class="check-row" data-i="check" data-size="sm">Chaque vidéo est contrôlée avant le rendu final : couleurs, polices, lisibilité.</div>
+            </div>
+
+            <div class="card pad">
+              <h3>Typographie</h3>
+              <div class="fonts">
+                <div class="font"><div class="aa" style="font-weight:700">Aa</div><b>Open Sans Bold</b><span>titres</span></div>
+                <div class="font"><div class="aa">Aa</div><b>Open Sans</b><span>textes et sous-titres</span></div>
+              </div>
+            </div>
+
+            <div class="card pad">
+              <h3>Ce que Claude a retenu <span class="tag">7 règles</span><span class="spacer"></span><button class="btn quiet sm" data-i="plus" data-size="sm">Ajouter</button></h3>
+              <div class="rules">
+                <div class="rule"><div><p>Pas de logo dans les vidéos de formation</p><div class="from">Dit dans « Série animée » · 24 nov.</div></div><span class="toggle on"></span></div>
+                <div class="rule"><div><p>Textes des fiches : 28 px minimum</p><div class="from">Dit dans « Résumé formation » · aujourd'hui</div></div><span class="toggle on"></span></div>
+                <div class="rule"><div><p>Personnages réalistes, jamais d'illustrations « cartoon »</p><div class="from">Dit dans « Série animée » · 24 nov.</div></div><span class="toggle on"></span></div>
+                <div class="rule"><div><p>Rendu « fait main », jamais « IA »</p><div class="from">Dit dans « Résumé formation » · 23 nov.</div></div><span class="toggle on"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid" style="align-content:start">
+            <div class="card pad">
+              <h3>Voix</h3>
+              <div class="voice on"><span class="play"></span><div><b style="font-size:13px">Algieba</b><div class="faint small">chaleureuse, posée · gratuite</div></div><div class="wave"><i style="height:30%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:90%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:45%"></i></div><span class="tag ok">par défaut</span></div>
+              <div class="voice"><span class="play"></span><div><b style="font-size:13px">Ash</b><div class="faint small">dynamique · 0,08 $ / min</div></div><div class="wave"><i style="height:50%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:90%"></i><i style="height:50%"></i><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:60%"></i><i style="height:35%"></i></div></div>
+            </div>
+
+            <div class="card pad">
+              <h3>Logo et images</h3>
+              <div class="row" style="gap:10px">
+                <div class="thumb-v" style="width:84px;height:84px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#00965a;font-family:var(--serif);font-size:34px">N</div>
+                <div class="thumb-v th-d" style="width:84px;height:84px"></div>
+                <div class="thumb-v th-c" style="width:84px;height:84px"></div>
+                <div class="thumb-v" style="width:84px;height:84px;background:var(--surface-2);color:var(--ink-3);display:grid;place-items:center;font-size:22px">+</div>
+              </div>
+            </div>
+
+            <div class="upload">
+              <span class="ic" data-i="book"></span>
+              <div style="flex:1"><b style="font-size:13px">Importer une charte graphique</b><div class="faint small">PDF ou lien : Claude en extrait couleurs, polices et règles.</div></div>
+              <button class="btn ghost sm">Choisir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Premier lancement · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .onb { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
+  .rail { padding: 40px 28px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .rail h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.05; margin-bottom: 26px; }
+  .st { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 0; }
+  .st .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; background: var(--surface-2); color: var(--ink-3); }
+  .st.done .n { background: var(--ink); color: #fff; }
+  .st.now .n { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-soft); }
+  .st b { font-size: 13.5px; font-weight: 500; display: block; }
+  .st span { font-size: 12px; color: var(--ink-3); }
+  .st.todo b { color: var(--ink-3); }
+  .rail .foot { margin-top: auto; font-size: 12px; color: var(--ink-3); }
+  .stepc { padding: 48px 56px; overflow: auto; }
+  .stepc .kicker { font-size: 12px; font-weight: 600; color: var(--accent-ink); text-transform: uppercase; letter-spacing: .06em; }
+  .stepc h2 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.05; margin: 8px 0 8px; }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0 30px; }
+  .opt { border: 1.5px solid var(--line); border-radius: 18px; padding: 18px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .opt.on { border-color: var(--ink); box-shadow: 0 0 0 4px rgb(24 24 27 / .06); }
+  .opt .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; }
+  .opt.on .ic { background: var(--accent-soft); color: var(--accent-ink); }
+  .opt b { font-size: 14.5px; }
+  .opt p { font-size: 12.5px; color: var(--ink-2); flex: 1; }
+  .opt .who { font-size: 11.5px; color: var(--ink-3); }
+  .field-in { height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; color: var(--ink-3); }
+  .connected { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ok); font-weight: 500; }
+  .checks { padding: 18px 20px; }
+  .ck { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .ck:first-of-type { border-top: 0; }
+  .ck .ok { color: var(--ok); }
+  .bar { height: 6px; width: 140px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 99px; }
+  .nav-btns { display: flex; gap: 10px; margin-top: 28px; align-items: center; }
+  .trial { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--ok-soft); color: #14532d; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <div class="spacer"></div>
+    <span class="trial" data-i="check" data-size="sm">Gratuit et open source</span>
+  </header>
+  <div class="body no-nav">
+    <main class="main" style="overflow:hidden">
+      <div class="onb">
+        <aside class="rail">
+          <h1>Bienvenue dans <em style="color:var(--accent)">Studio</em></h1>
+          <div class="st done"><span class="n">✓</span><div><b>Ton agence</b><span>Nom et logo, pour tes relectures</span></div></div>
+          <div class="st now"><span class="n">2</span><div><b>L'assistant IA</b><span>Ce qui fabrique tes vidéos</span></div></div>
+          <div class="st todo"><span class="n">3</span><div><b>Ta marque</b><span>Depuis ton site, en 30 s</span></div></div>
+          <div class="st todo"><span class="n">4</span><div><b>Première vidéo</b><span>Un exemple prêt en 3 min</span></div></div>
+          <div class="foot">Tes vidéos sont fabriquées sur ton ordinateur. Seuls les appels à l'IA et les liens de relecture passent par internet.</div>
+        </aside>
+
+        <section class="stepc">
+          <div class="kicker">Étape 2 sur 4</div>
+          <h2>Comment ton assistant doit-il travailler&nbsp;?</h2>
+          <p class="muted" style="font-size:15px">Tu pourras changer plus tard dans les réglages.</p>
+
+          <div class="opts">
+            <div class="opt on">
+              <span class="ic" data-i="sparkles"></span>
+              <b>Mon abonnement Claude</b>
+              <p>Tu as Claude Pro ou Max : Studio l'utilise directement, sans coût en plus.</p>
+              <div class="connected" data-i="check" data-size="sm">Connecté · Claude Max</div>
+            </div>
+            <div class="opt">
+              <span class="ic" data-i="settings"></span>
+              <b>Clé de mon entreprise</b>
+              <p>Ton service informatique t'a donné une clé, ou l'a déjà installée sur ton poste.</p>
+              <div class="field-in">Coller la clé…</div>
+            </div>
+            <div class="opt">
+              <span class="ic" data-i="layers"></span>
+              <b>Compte Studio</b>
+              <p>Rien à configurer : tu recharges des crédits et tu paies à l'usage, avec un plafond. Inclut le partage en ligne.</p>
+              <div class="who">Prix du fournisseur + commission affichée</div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:10px">On prépare ton poste</h3>
+          <div class="card checks">
+            <div class="ck"><span class="ok" data-i="check" data-size="sm"></span><span>Moteur vidéo installé</span><span class="faint small">inclus</span></div>
+            <div class="ck"><span class="ok" data-i="check" data-size="sm"></span><span>Espace disque : 48 Go libres</span><span class="faint small">assez pour ~200 vidéos</span></div>
+            <div class="ck"><span class="ok" data-i="check" data-size="sm"></span><span>Mémoire : rendus limités pour que ton ordinateur reste fluide</span><span class="faint small">automatique</span></div>
+            <div class="ck"><span class="pulse"></span><span>Navigateur de rendu</span><span class="row"><span class="bar"><i></i></span><span class="faint small">62 %</span></span></div>
+          </div>
+
+          <div class="nav-btns">
+            <button class="btn quiet">Retour</button>
+            <div class="spacer"></div>
+            <span class="faint small">Étape suivante : on récupère tes couleurs et ton logo depuis ton site</span>
+            <a class="btn primary lg" href="01-accueil.html">Continuer</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

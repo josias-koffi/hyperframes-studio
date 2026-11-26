@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Relecture côté cliente · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .window { grid-template-rows: 44px 1fr; background: #fff; }
+  .browser { display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #f1f1ef; border-bottom: 1px solid var(--line); }
+  .url { flex: 1; max-width: 640px; height: 28px; border-radius: 999px; background: #fff; display: flex; align-items: center; padding: 0 14px; font-size: 12.5px; color: var(--ink-3); gap: 8px; }
+  .rv { display: grid; grid-template-rows: auto 1fr; height: 100%; min-height: 0; }
+  .rv-head { display: flex; align-items: center; gap: 14px; padding: 16px 28px; border-bottom: 1px solid var(--line); }
+  .agency { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+  .agency .m { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 18px; }
+  .rv-head .t { color: var(--ink-3); font-size: 13px; }
+  .rv-body { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+  .stagev { padding: 26px 34px; display: flex; flex-direction: column; gap: 14px; background: #fafaf9; min-height: 0; overflow: auto; }
+  .tabs { display: flex; gap: 6px; }
+  .vid { position: relative; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #fbfaf6; box-shadow: var(--shadow-lg); max-height: 52vh; }
+  .postit { position: absolute; padding: 14px; box-shadow: 0 6px 14px rgb(0 0 0 / .12); color: #1c1917; }
+  .wm { position: absolute; right: 14px; top: 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(0 0 0 / .28); }
+  .click-hint { position: absolute; left: 40%; top: 58%; display: flex; align-items: center; gap: 8px; }
+  .click-hint .dot { width: 26px; height: 26px; border-radius: 50% 50% 50% 3px; background: var(--accent); box-shadow: 0 0 0 6px rgb(255 91 46 / .2); }
+  .click-hint .box { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow-lg); width: 260px; font-size: 13px; }
+  .click-hint .box .ph { color: var(--ink-3); }
+  .click-hint .box .row { margin-top: 8px; justify-content: flex-end; }
+  .scrub { display: flex; align-items: center; gap: 10px; }
+  .scrub .bar { flex: 1; height: 6px; border-radius: 99px; background: var(--line); position: relative; }
+  .scrub .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; background: var(--ink); border-radius: 99px; }
+  .scrub .bar b { position: absolute; top: -5px; width: 4px; height: 16px; border-radius: 2px; background: var(--accent); }
+  .side { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .side .sh { padding: 18px 20px 10px; }
+  .side .sh h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .comments { flex: 1; overflow: auto; padding: 0 20px; }
+  .cm { padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+  .quote-time { display: inline-flex; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; height: fit-content; }
+  .decide { padding: 16px 20px 20px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  .decide .row .btn { flex: 1; justify-content: center; padding: 0 10px; font-size: 13px; } .side { min-width: 0; } .decide p { white-space: normal; }
+  .ok-btn { background: var(--ok); color: #fff; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="browser">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="url" data-i="lock" data-size="sm">relecture.atelier-lumen.fr/r/k7f2q</div>
+  </header>
+  <div class="rv">
+    <div class="rv-head">
+      <div class="agency"><span class="m">L</span>Atelier Lumen</div>
+      <span class="t">· Relecture : Les clés du Community Building · version 3</span>
+      <div class="spacer"></div>
+      <span class="faint small">Bonjour Claire 👋 Clique sur la vidéo pour commenter un moment.</span>
+    </div>
+    <div class="rv-body">
+      <div class="stagev">
+        <div class="tabs"><button class="chip on">Épisode 1</button><button class="chip">Épisode 2 ✓</button></div>
+        <div class="vid">
+          <span class="wm">Version de relecture</span>
+          <div class="postit" style="left:8%;top:16%;width:38%;background:#fde68a;transform:rotate(-2deg);font-family:var(--serif);font-size:30px;line-height:1.05">La règle des <b>90 · 9 · 1</b></div>
+          <div class="postit" style="right:9%;top:18%;width:32%;background:#fff;border-top:6px solid #00965a;transform:rotate(1.5deg);font-size:16px;line-height:1.35">
+            <b style="color:#00965a">90 %</b> regardent<br /><b style="color:#00965a">9 %</b> réagissent<br /><b style="color:#00965a">1 %</b> créent
+          </div>
+          <div class="click-hint">
+            <span class="dot"></span>
+            <div class="box">
+              <span class="quote-time">0:42</span>
+              <div style="margin-top:6px">Mettre le chiffre en jaune, c'est le message clé<span class="ph">|</span></div>
+              <div class="row"><button class="btn quiet sm">Annuler</button><button class="btn primary sm">Ajouter</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="scrub"><span class="play"></span><div class="bar"><i></i><b style="left:9%"></b><b style="left:30%"></b></div><span class="time">0:42 / 2:20</span></div>
+      </div>
+
+      <aside class="side">
+        <div class="sh"><h2>Tes commentaires</h2><p class="faint small">Enregistrés au fur et à mesure. L'Atelier Lumen les voit quand tu envoies.</p></div>
+        <div class="comments">
+          <div class="cm"><span class="quote-time">0:12</span><span>La voix démarre trop vite après le titre.</span></div>
+          <div class="cm"><span class="quote-time">0:42</span><span>Mettre le chiffre en jaune, c'est le message clé.</span></div>
+          <div class="cm"><span class="quote-time">1:58</span><span>Le personnage de droite fait trop jeune pour notre public.</span></div>
+        </div>
+        <div class="decide">
+          <div class="row"><button class="btn ok-btn" data-i="check" data-size="sm">Approuver</button><button class="btn ghost">Changements</button></div>
+          <button class="btn accent" style="justify-content:center" data-i="message" data-size="sm">Envoyer mes retours à l'Atelier Lumen</button>
+          <p class="faint small" style="text-align:center">Pas de compte à créer. Lien valable jusqu'au 26 décembre.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

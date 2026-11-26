@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sources · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .srcs { width: 100%; max-width: 620px; display: grid; gap: 14px; align-self: start; }
+  .canvas.top { place-items: start center; overflow: auto; }
+  .src { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; }
+  .src .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; }
+  .src b { font-size: 13.5px; font-weight: 500; display: block; }
+  .src span.d { font-size: 12px; color: var(--ink-3); }
+  .themes { padding: 16px; }
+  .themes .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .th { display: grid; grid-template-columns: 54px 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .th:first-of-type { border-top: 0; }
+  .th .tc { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .th b { font-size: 13px; font-weight: 500; }
+  .th .q { font-size: 11.5px; color: var(--ink-3); display: block; }
+  .th.off b, .th.off .q { color: var(--ink-3); text-decoration: line-through; }
+  .timeline { position: relative; height: 26px; margin: 4px 0 12px; display: flex; gap: 2px; }
+  .timeline i { flex: var(--w); border-radius: 4px; background: var(--c); opacity: .85; }
+  .privacy { padding: 14px 16px; display: grid; gap: 10px; }
+  .pv { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .pv .tag { margin-left: auto; }
+  .drop { border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 13px; justify-content: center; }
+  .local { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <span class="crumb">/ <b>Résumé formation Community Building</b></span>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="10-sources.html" style="background:var(--surface);color:var(--ink)">🎓 Résumé formation CM</a>
+      <a class="recent" href="04-retouches.html">🎬 Teaser lancement Nova</a>
+      <div class="foot">
+        <a class="item" href="11-en-cours.html" data-i="clock">En cours <span class="tag accent" style="margin-left:auto">1</span></a>
+        <a class="item" href="08-expert.html" data-i="settings">Réglages</a>
+      </div>
+    </aside>
+
+    <main class="main" style="overflow:hidden">
+      <div class="split">
+        <section class="chat">
+          <div class="chat-head">
+            <div class="steps"><span class="now">Idée</span><i></i><span>Style</span><i></i><span>Essai</span><i></i><span>Vidéo</span><i></i><span>Livraison</span></div>
+          </div>
+          <div class="thread">
+            <div class="msg-user">Voici l'enregistrement Teams de la formation et les diapos. Fais-en un résumé animé pour les participants.</div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt">
+                  <p>J'ai transcrit les <b>4 h 02</b> sur ton ordinateur, rien n'a été envoyé en ligne. Avec les diapos, j'ai repéré <b>7 thèmes</b> ; ils sont à droite, avec les passages que je compte reprendre mot pour mot.</p>
+                  <p>J'ai aussi trouvé <b>11 visages</b> et <b>6 prénoms</b> de participants : je les masque partout, sauf avis contraire.</p>
+                </div>
+                <div class="ai-card">
+                  <div class="head"><h3>Avant de continuer</h3></div>
+                  <div class="row wrap" style="gap:6px">
+                    <button class="chip on">Garder les 6 premiers thèmes</button>
+                    <button class="chip">Tout garder</button>
+                    <button class="chip">Je choisis</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="msg-user">On enlève les questions-réponses de la fin, le reste c'est bon.</div>
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div class="txt"><p>C'est noté : 6 thèmes, soit 6 épisodes. Je passe au style.</p></div>
+            </div>
+          </div>
+          <div class="chat-foot">
+            <div class="composer">
+              <div class="field"><span class="ph">Réponds ou ajoute une source…</span></div>
+              <div class="bar"><button class="btn quiet sm" data-i="paperclip" data-size="sm"></button><button class="btn quiet sm" data-i="mic" data-size="sm"></button><div class="spacer"></div><button class="send" data-i="arrowUp"></button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-head">
+            <h3>Sources</h3>
+            <span class="local" data-i="check" data-size="sm">traitées sur ce poste</span>
+            <div class="spacer"></div>
+            <div class="seg"><button>Brief</button><button class="on">Sources</button><button>Aperçu</button></div>
+          </div>
+          <div class="canvas top">
+            <div class="srcs">
+              <div class="card src"><span class="ic" data-i="film"></span><div><b>enregistrement-teams.mp4</b><span class="d">4 h 02 · transcrit · 38 412 mots</span></div><span class="tag ok">prêt</span></div>
+              <div class="card src"><span class="ic" data-i="book"></span><div><b>diapos-formation.pdf</b><span class="d">32 pages · textes et images extraits</span></div><span class="tag ok">prêt</span></div>
+
+              <div class="card themes">
+                <div class="head"><h3>Contenu repéré</h3><span class="tag">7 thèmes</span><div class="spacer"></div><button class="btn quiet sm">Tout voir</button></div>
+                <div class="timeline">
+                  <i style="--w:8;--c:#fde68a"></i><i style="--w:14;--c:#bbf7d0"></i><i style="--w:12;--c:#fde68a"></i><i style="--w:16;--c:#bbf7d0"></i><i style="--w:10;--c:#fde68a"></i><i style="--w:18;--c:#bbf7d0"></i><i style="--w:22;--c:#e7e5e4"></i>
+                </div>
+                <div class="th"><span class="tc">0:04:10</span><div><b>Pourquoi une communauté ?</b><span class="q">« Une audience écoute, une communauté se parle. »</span></div><span class="faint small">ép. 1</span><span class="toggle on"></span></div>
+                <div class="th"><span class="tc">0:31:45</span><div><b>Les 3 signes d'une vraie communauté</b><span class="q">« Ils reviennent sans qu'on les relance. »</span></div><span class="faint small">ép. 2</span><span class="toggle on"></span></div>
+                <div class="th"><span class="tc">1:02:20</span><div><b>Trouver son « pourquoi »</b><span class="q">Exemple du club de course</span></div><span class="faint small">ép. 3</span><span class="toggle on"></span></div>
+                <div class="th"><span class="tc">2:11:05</span><div><b>La règle des 90-9-1</b><span class="q">Diapo 18 · chiffres cités</span></div><span class="faint small">ép. 5</span><span class="toggle on"></span></div>
+                <div class="th off"><span class="tc">3:21:40</span><div><b>Questions-réponses</b><span class="q">Retiré à ta demande</span></div><span></span><span class="toggle"></span></div>
+              </div>
+
+              <div class="card privacy">
+                <h3>Confidentialité</h3>
+                <div class="pv" data-i="image" data-size="sm">11 visages de participants<span class="tag ok">floutés</span></div>
+                <div class="pv" data-i="type" data-size="sm">6 prénoms dans la voix et les textes<span class="tag ok">retirés</span></div>
+                <div class="pv" data-i="share" data-size="sm">Envoyé à l'IA : la transcription, pas la vidéo<span class="tag">voir le détail</span></div>
+              </div>
+
+              <div class="drop" data-i="paperclip" data-size="sm">Ajouter une source : fichier, dossier, lien ou texte collé</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>

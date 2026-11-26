@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cadrage · Refonte Studio</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .q { padding: 12px 0; border-top: 1px solid var(--line); }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q .ql { font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
+  .q .row { gap: 6px; }
+  .chip .rec { font-size: 10.5px; color: var(--accent-ink); font-weight: 600; }
+  .chip.on .rec { color: #ffb59c; }
+  .pistes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .piste { border: 1.5px solid var(--line); border-radius: 14px; padding: 6px; background: var(--surface); }
+  .piste.on { border-color: var(--ink); box-shadow: 0 0 0 3px rgb(24 24 27 / .07); }
+  .piste .thumb-v { aspect-ratio: 16/10; }
+  .piste .n { font-weight: 600; font-size: 13px; padding: 8px 4px 0; }
+  .piste .d { font-size: 11.5px; color: var(--ink-3); padding: 0 4px 4px; }
+  .file-msg { align-self: flex-end; display: flex; gap: 8px; }
+
+  .brief { width: min(520px, 100%); }
+  .brief .card { padding: 22px; }
+  .brief h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 4px 0 16px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .kv dt { color: var(--ink-3); font-size: 12.5px; }
+  .kv dd { font-size: 13.5px; }
+  .kv .edit { opacity: 0; color: var(--ink-3); }
+  .kv:hover .edit { opacity: 1; }
+  .kv .new { background: var(--accent-soft); border-radius: 6px; padding: 0 4px; }
+  .src { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="window">
+  <header class="titlebar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="logo"></span>Studio</div>
+    <span class="crumb">/ <b>Résumé formation Community Building</b></span>
+    <div class="spacer"></div>
+  </header>
+  <div class="body">
+    <aside class="nav">
+      <a class="new" href="02-cadrage.html" data-i="plus">Nouvelle création <kbd>Ctrl+N</kbd></a>
+      <a class="item" href="01-accueil.html" data-i="home">Accueil</a>
+      <a class="item" href="06-creations.html" data-i="grid">Mes créations</a>
+      <a class="item" href="07-marques.html" data-i="palette">Clients</a>
+      <div class="label">Récents</div>
+      <a class="recent" href="02-cadrage.html" style="background:var(--surface);color:var(--ink)">🎓 Résumé formation CM</a>
+      <a class="recent" href="04-retouches.html">🎬 Teaser lancement Nova</a>
+      <a class="recent" href="04-retouches.html">🖼️ Carrousel 5 conseils</a>
+      <div class="foot"><a class="item" href="08-expert.html" data-i="settings">Réglages</a></div>
+    </aside>
+
+    <main class="main" style="overflow:hidden">
+      <div class="split">
+        <section class="chat">
+          <div class="chat-head">
+            <div class="steps">
+              <span class="done">Idée</span><i></i><span class="now">Style</span><i></i><span>Essai</span><i></i><span>Vidéo</span><i></i><span>Livraison</span>
+            </div>
+          </div>
+
+          <div class="thread">
+            <div class="msg-user">Je veux un résumé de ma formation de 4 h, en vidéo animée, pour les participants. Ton chaleureux, pas « IA ».</div>
+            <div class="file-msg">
+              <span class="attach"><span class="thumb" data-i="film" data-size="sm"></span>enregistrement-teams.mp4 · 4 h 02</span>
+              <span class="attach"><span class="thumb" data-i="book" data-size="sm"></span>transcription.txt</span>
+            </div>
+
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt">
+                  <p>J'ai lu la transcription : <b>6 grands thèmes</b>, du « pourquoi une communauté » jusqu'à la règle des 90-9-1. J'en fais une série courte, un épisode par thème, plus le film complet.</p>
+                  <p>Trois réglages avant de commencer. J'ai présélectionné ce qui me semble le mieux :</p>
+                </div>
+                <div class="ai-card">
+                  <div class="q">
+                    <div class="ql">Où sera-t-elle vue ?</div>
+                    <div class="row wrap">
+                      <button class="chip on">LinkedIn · 16:9 <span class="rec">conseillé</span></button>
+                      <button class="chip">Stories · 9:16</button>
+                      <button class="chip">Fil · 1:1</button>
+                    </div>
+                  </div>
+                  <div class="q">
+                    <div class="ql">Durée par épisode</div>
+                    <div class="row wrap">
+                      <button class="chip">1 min</button>
+                      <button class="chip on">2 à 3 min <span class="rec">conseillé</span></button>
+                      <button class="chip">Un seul film de 15 min</button>
+                    </div>
+                  </div>
+                  <div class="q">
+                    <div class="ql">Voix</div>
+                    <div class="row wrap">
+                      <button class="chip on" data-i="volume" data-size="sm">Voix off chaleureuse</button>
+                      <button class="chip">Sous-titres seuls</button>
+                      <button class="chip">Ma propre voix</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg-ai">
+              <span class="avatar"></span>
+              <div>
+                <div class="txt"><p>Et voici trois directions visuelles, toutes dans les couleurs de ta marque <b>Nova</b>. Laquelle te parle&nbsp;?</p></div>
+                <div class="ai-card">
+                  <div class="pistes">
+                    <button class="piste on">
+                      <div class="thumb-v th-c"><span class="cap serif" style="font-size:19px">Le mur d'atelier</span></div>
+                      <div class="n">Mur d'atelier</div>
+                      <div class="d">Post-its, feutre, fait main</div>
+                    </button>
+                    <button class="piste">
+                      <div class="thumb-v th-d"><span class="cap" style="font-size:17px">90 · 9 · 1</span></div>
+                      <div class="n">Éditorial</div>
+                      <div class="d">Grands chiffres, typo nette</div>
+                    </button>
+                    <button class="piste">
+                      <div class="thumb-v th-f"><span class="cap" style="font-size:17px">Communauté</span></div>
+                      <div class="n">Personnages</div>
+                      <div class="d">Illustrations, scènes de vie</div>
+                    </button>
+                  </div>
+                  <div class="actions">
+                    <a class="btn primary sm" href="03-plan.html" data-i="check" data-size="sm">Partir sur « Mur d'atelier »</a>
+                    <button class="btn ghost sm" data-i="refresh" data-size="sm">Autres idées</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-foot">
+            <div class="composer">
+              <div class="field"><span class="ph">Réponds, précise ou change d'avis…</span></div>
+              <div class="bar">
+                <button class="btn quiet sm" data-i="paperclip" data-size="sm"></button>
+                <button class="btn quiet sm" data-i="mic" data-size="sm"></button>
+                <div class="spacer"></div>
+                <button class="send" data-i="arrowUp"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="preview">
+          <div class="preview-head">
+            <h3>Ce que j'ai compris</h3>
+            <span class="tag">mis à jour à chaque message</span>
+            <div class="spacer"></div>
+          </div>
+          <div class="canvas">
+            <div class="brief">
+              <div class="card">
+                <span class="tag accent">Série · 6 épisodes + film complet</span>
+                <h2>Les clés du Community Building, en version animée</h2>
+                <dl>
+                  <div class="kv"><dt>Pour qui</dt><dd>Les participants de la formation</dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Message</dt><dd>Une communauté se construit, elle ne se décrète pas</dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Format</dt><dd><span class="new">16:9 · 2 à 3 min par épisode</span></dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Ton</dt><dd>Chaleureux, « fait main », jamais « IA »</dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Voix</dt><dd><span class="new">Voix off chaleureuse</span></dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Marque</dt><dd class="row"><span class="swatch" style="width:16px;height:16px;border-radius:5px;background:#00965a"></span><span class="swatch" style="width:16px;height:16px;border-radius:5px;background:#f5c400"></span>Nova · charte appliquée</dd><button class="edit" data-i="pencil" data-size="sm"></button></div>
+                  <div class="kv"><dt>Sources</dt><dd class="src"><span class="tag" data-i="film" data-size="sm">Enregistrement 4 h</span><span class="tag" data-i="book" data-size="sm">Transcription</span></dd><span></span></div>
+                </dl>
+              </div>
+              <p class="faint small" style="text-align:center;margin-top:14px">Rien n'est encore produit : l'aperçu apparaîtra ici dès l'essai.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>
