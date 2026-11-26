@@ -124,3 +124,10 @@ Vérifications : `pnpm lint && pnpm typecheck && pnpm test`.
 - Catalogue de modèles préchargé : une installation neuve n'en a aucun.
 - Clé OpenRouter : celle de la personne, ou un relais avec abonnement.
 - Postiz (lot 5).
+
+## Licence
+
+HyperFrames Studio est un logiciel libre sous licence [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`) : vous pouvez
+l'utiliser, le modifier et le redistribuer, à condition de publier vos modifications sous la même licence, y compris
+quand vous le proposez comme service en ligne. Les composants tiers (HyperFrames, sous Apache-2.0, et la bibliothèque
+d'assets) gardent leurs licences : voir [NOTICE](NOTICE).

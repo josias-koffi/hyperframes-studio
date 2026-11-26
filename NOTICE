@@ -1,0 +1,20 @@
+HyperFrames Studio
+Copyright (C) 2026 les auteurs de HyperFrames Studio
+
+Ce programme est un logiciel libre, distribué sous la licence GNU Affero General
+Public License version 3 (AGPL-3.0-only). Voir le fichier LICENSE.
+
+Composants tiers
+----------------
+
+HyperFrames (CLI, @hyperframes/core et skills), par HeyGen
+  https://github.com/heygen-com/hyperframes
+  Licence Apache-2.0. Utilisé comme dépendance et dans le squelette workspace/ ;
+  ses avis de licence sont conservés.
+
+Bibliothèque d'assets (vendor/library, téléchargée par scripts/fetch-library.mjs)
+  Chaque pack garde sa propre licence (CC0-1.0, MIT, ISC, Apache-2.0,
+  Unicode-3.0, domaine public), listée dans library.lock.json avec son fichier
+  de licence.
+
+Les autres dépendances npm gardent leurs licences respectives.

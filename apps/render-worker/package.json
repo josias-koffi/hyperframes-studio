@@ -1,6 +1,7 @@
 {
   "name": "@studio/render-worker",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "eslint src --max-warnings=0",

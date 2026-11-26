@@ -1,8 +1,9 @@
 {
   "name": "@studio/desktop",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
-  "description": "Studio HyperFrames : vid\u00e9os, carrousels et images g\u00e9n\u00e9r\u00e9s par un agent, sur le poste.",
+  "description": "Studio HyperFrames : vidéos, carrousels et images générés par un agent, sur le poste.",
   "main": "./dist/main.js",
   "scripts": {
     "dev": "tsx watch --tsconfig ../api/tsconfig.json src/core.ts",
