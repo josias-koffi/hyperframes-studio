@@ -1124,3 +1124,28 @@ ${slides.map((slide) => `      ${slide.script}`).join("\n")}
 export function sceneMidpoints(timings: AssembledVideo["timings"]): number[] {
   return timings.map((timing) => r3(timing.start + timing.duration / 2));
 }
+
+/** Ce que dure l'essai, à peu près : assez pour juger le style, la voix et le rythme. */
+export const TRIAL_SECONDS = 15;
+
+/**
+ * Le storyboard de l'essai : les premières scènes jusqu'à environ `target` secondes (la voix allonge les scènes, comme
+ * au montage), avec les surimpressions qui commencent dans l'essai, coupées à sa dernière scène. Les voix restent
+ * attachées à leur scène (`audio_meta.json` les numérote dans l'ordre). `whole` : la vidéo entière tient dans l'essai.
+ */
+export function trialStoryboard(storyboard: Storyboard, audio?: AudioMeta | null, target = TRIAL_SECONDS): { storyboard: Storyboard; duration: number; whole: boolean } {
+  const timings = sceneTimings(storyboard, audio);
+  let count = 0;
+  let duration = 0;
+  while (count < timings.length && duration < target) {
+    duration += timings[count].duration;
+    count += 1;
+  }
+  const scenes = storyboard.scenes.slice(0, Math.max(1, count));
+  const kept = new Set(scenes.map((scene) => scene.id));
+  const last = scenes.at(-1)!.id;
+  const overlays = storyboard.overlays
+    .filter((overlay) => kept.has(overlay.from))
+    .map((overlay) => (kept.has(overlay.to) ? overlay : { ...overlay, to: last }));
+  return { storyboard: { ...storyboard, scenes, overlays }, duration: r3(duration), whole: scenes.length === storyboard.scenes.length };
+}

@@ -11,6 +11,7 @@ import {
   ImagePlayIcon,
   LayersIcon,
   MessagesSquareIcon,
+  PlayCircleIcon,
   ClapperboardIcon,
   CameraIcon,
   type LucideIcon,
@@ -35,6 +36,7 @@ export const STEP_LABELS: Record<GenerationStep, string> = {
   keyframes: "Images clés",
   shots: "Plans",
   media: "Voix et musique",
+  essai: "Essai",
   build: "Build",
 };
 
@@ -87,6 +89,12 @@ export const PIPELINE: Record<PipelineStep, { label: string; icon: LucideIcon; d
     icon: AudioLinesIcon,
     doing: "Claude produit la voix off et la musique",
     hint: "Voix off par frame et fond musical calé sur la voix. Étape sautée pour une vidéo muette.",
+  },
+  essai: {
+    label: "Essai",
+    icon: PlayCircleIcon,
+    doing: "Studio fabrique un essai de 15 secondes",
+    hint: "Les premières scènes, rendues en brouillon : tu juges le style, la voix et le rythme avant la vidéo complète.",
   },
   build: {
     label: "Build",

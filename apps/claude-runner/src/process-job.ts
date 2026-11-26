@@ -184,8 +184,10 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     if (job.step === "media" && !job.feedback && (await storyboardAudio(config.workspaceDir, job.slug)) === "aucun") {
       await report.event({ kind: "log", level: "info", text: "Storyboard sans voix ni musique (studio_audio: aucun) : étape sautée." });
       await report.status("succeeded", { resultText: "Vidéo muette : aucun média à produire." });
-      await setCreation({ currentStep: "build" });
-      await deps.enqueueNext({ creationId: creation.id, slug: job.slug, step: "build", ai: job.ai });
+      // L'étape d'après dans le parcours : l'essai s'il y en a un, sinon la composition.
+      const after = nextStep("media", creation) ?? "build";
+      await setCreation({ currentStep: after });
+      await deps.enqueueNext({ creationId: creation.id, slug: job.slug, step: after, ai: job.ai });
       return;
     }
 

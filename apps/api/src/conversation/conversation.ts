@@ -11,6 +11,7 @@ const STEP_LABEL: Record<GenerationStep, string> = {
   keyframes: "Les images clés",
   shots: "Les plans vidéo",
   media: "La voix et la musique",
+  essai: "L'essai",
   build: "La composition",
 };
 /** « validé », accordé à l'étape. */
@@ -23,6 +24,7 @@ const VALIDATED: Record<GenerationStep, string> = {
   keyframes: "validées",
   shots: "validés",
   media: "validées",
+  essai: "validé",
   build: "validée",
 };
 const DOING: Record<GenerationStep, string> = {
@@ -34,6 +36,7 @@ const DOING: Record<GenerationStep, string> = {
   keyframes: "Je génère une image par plan",
   shots: "J'anime les plans",
   media: "J'enregistre la voix et je choisis la musique",
+  essai: "Je fabrique un essai de 15 secondes",
   build: "Je compose la vidéo",
 };
 
@@ -53,6 +56,8 @@ export type StepFiles = {
   cadrage?: Cadrage | null;
   markdown?: string | null;
   image?: string | null;
+  /** L'essai rendu en brouillon. */
+  video?: string | null;
   audio?: { src: string; label: string }[];
 };
 
@@ -89,6 +94,7 @@ const SEGMENT: Record<GenerationStep, string> = {
   keyframes: "keyframes",
   shots: "shots",
   media: "media",
+  essai: "",
   build: "build",
 };
 
@@ -125,6 +131,17 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
     } else if (job.status === "waiting_review" && job === last && job.step === "cadrage" && review.cadrage) {
       const { components, data } = cadrageCard(review.cadrage);
       agent(surfaceId, components, job.createdAt, data);
+    } else if (job.status === "waiting_review" && job === last && job.step === "essai" && review.video) {
+      agent(
+        surfaceId,
+        [
+          ui.card("root", `${job.resultText?.trim() || "L'essai est prêt."} Regarde-le, surtout la voix et le rythme : s'il te va, je compose toute la vidéo ; sinon, dis-moi ce qu'il faut changer.`, ["trial", "row"]),
+          ui.video("trial", review.video, "Essai, en qualité brouillon"),
+          ui.actions("row", ["approve"]),
+          ui.button("approve", "C'est ça, produis la vidéo", "approve"),
+        ],
+        job.createdAt,
+      );
     } else if (job.status === "waiting_review" && job === last) {
       const blocks: Component[] = [];
       if (review.markdown) blocks.push(ui.markdown("content", clip(review.markdown)));
@@ -198,9 +215,11 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
   const composer: Conversation["composer"] = live ? "busy" : last?.status === "waiting_review" ? "feedback" : done ? "edit" : "idle";
   const preview: Conversation["preview"] = render
     ? { ...render, caption: render.kind === "video" ? "La vidéo finale" : "Le rendu final" }
-    : review.image
-      ? { kind: "image", src: review.image, caption: "Planche de la composition, à relire" }
-      : null;
+    : review.video
+      ? { kind: "video", src: review.video, caption: "L'essai, en qualité brouillon" }
+      : review.image
+        ? { kind: "image", src: review.image, caption: "Planche de la composition, à relire" }
+        : null;
   return { items, composer, liveJobId: live?.id ?? null, preview };
 }
 

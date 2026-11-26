@@ -18,6 +18,7 @@ import {
   type ShotStep,
   assembleStills,
   assembleVideo,
+  trialStoryboard,
   blocksCatalog,
   blockFamilyOf,
   blocksOfFamily,
@@ -875,7 +876,16 @@ async function renderPlanche(ctx: BlocksContext, manifests: BlockManifest[], blo
   await ctx.onEvent({ kind: "log", level: "info", text: `Planche du storyboard : ${Object.keys(frames).length} images.` });
 }
 
-async function assembleAndCheck(ctx: BlocksContext, manifests: BlockManifest[], blocks: Map<string, LoadedBlock>): Promise<BuildRound> {
+/**
+ * Assemble la composition du storyboard enregistré, puis la vérifie (`check`). `cut` n'assemble qu'une partie du
+ * storyboard (l'essai) ; `check: false` saute la vérification.
+ */
+async function assembleAndCheck(
+  ctx: BlocksContext,
+  manifests: BlockManifest[],
+  blocks: Map<string, LoadedBlock>,
+  { cut, check: checked = true }: { cut?: (storyboard: Storyboard, audio: AudioMeta | null) => Storyboard; check?: boolean } = {},
+): Promise<BuildRound> {
   const dir = videoDir(ctx);
   const read = await readStoryboard(ctx, manifests);
   if (!read.storyboard) return { ok: false, resultText: read.errors.join("\n") };
@@ -883,9 +893,9 @@ async function assembleAndCheck(ctx: BlocksContext, manifests: BlockManifest[], 
   const library = await resolveLibraryRefs(ctx, read.storyboard, manifests);
   if (library.errors.length) return { ok: false, resultText: `Assets de la bibliothèque introuvables :\n- ${library.errors.join("\n- ")}` };
   if (library.changed) await saveStoryboard(ctx, library.storyboard, manifests, read.warnings);
-  const { storyboard } = library;
   const metaPath = join(dir, "audio_meta.json");
   const audio = (await exists(metaPath)) ? (JSON.parse(await readFile(metaPath, "utf8")) as AudioMeta) : null;
+  const storyboard = cut ? cut(library.storyboard, audio) : library.storyboard;
   const { width, height, variables } = ctx.format;
   // A still has no sound; a video gets the sounds of its blocks' moments.
   const sfx = ctx.format.frames ? [] : await placeSounds(ctx, soundCues({ storyboard, blocks, audio }));
@@ -897,6 +907,7 @@ async function assembleAndCheck(ctx: BlocksContext, manifests: BlockManifest[], 
   await ctx.onEvent({ kind: "log", level: "info", text: `Composition assemblée : ${storyboard.scenes.length} scènes, ${assembled.duration} s.` });
   const custom = await buildCustomScenes(ctx, storyboard, assembled);
   if (!custom.ok) return custom;
+  if (!checked) return { ...custom, assembled, storyboard };
   const check = await runCommand(ctx, "npm", ["run", "check", "--", `videos/${ctx.slug}`], ctx.timeoutMs);
   return { ...custom, assembled, storyboard, checkOutput: check.code === 0 ? undefined : tail(check.output) };
 }
@@ -1483,6 +1494,7 @@ export async function runBlocksStep(ctx: BlocksContext): Promise<BlocksStepResul
     return written;
   }
   if (ctx.step === "keyframes" || ctx.step === "shots") return shotStep(ctx, manifests, ctx.step);
+  if (ctx.step === "essai") return trialStep(ctx, manifests, blocks);
   if (ctx.step === "media") return mediaStep(ctx, manifests);
   if (ctx.step === "build") {
     let usage: TokenUsage | undefined;
@@ -1510,4 +1522,43 @@ export async function runBlocksStep(ctx: BlocksContext): Promise<BlocksStepResul
     return { ...built, resultText: `${built.resultText ?? ""}${warning}`, usage: addUsage(usage, built.usage), escalation: mergeEscalation(escalation, built.escalation) };
   }
   return { ok: false, resultText: `Le moteur blocs ne gère pas l'étape « ${ctx.step} ».` };
+}
+
+/** Où l'essai est rendu, dans le dossier de la création. */
+export const TRIAL_VIDEO = "essai/essai.mp4";
+
+/**
+ * L'essai d'abord : les premières scènes (~15 s), assemblées et rendues en brouillon, pour juger le style, la voix et
+ * le rythme avant la composition complète, qui le remplace. Un retour réécrit d'abord le storyboard, comme au build.
+ */
+async function trialStep(ctx: BlocksContext, manifests: BlockManifest[], blocks: Map<string, LoadedBlock>): Promise<BlocksStepResult> {
+  let usage: TokenUsage | undefined;
+  let escalation: Escalation | undefined;
+  if (ctx.feedback) {
+    const current = (await readStoryboard(ctx, manifests)).storyboard;
+    const rewritten = await storyboardStep(ctx, manifests, current);
+    if (!rewritten.ok) return rewritten;
+    usage = rewritten.usage;
+    escalation = rewritten.escalation;
+  }
+  let summary = "";
+  const round = await assembleAndCheck(ctx, manifests, blocks, {
+    check: false,
+    cut: (storyboard, audio) => {
+      const trial = trialStoryboard(storyboard, audio);
+      const seconds = Math.round(trial.duration);
+      summary = trial.whole
+        ? `Essai de ${seconds} s : la vidéo entière, en brouillon.`
+        : `Essai de ${seconds} s : ${trial.storyboard.scenes.length} scènes sur ${storyboard.scenes.length}, en brouillon.`;
+      return trial.storyboard;
+    },
+  });
+  usage = addUsage(usage, round.usage);
+  if (!round.ok) return { ok: false, resultText: round.resultText, usage, escalation };
+  const cli = await pinnedHyperframes(ctx.workspaceDir);
+  const output = `videos/${ctx.slug}/${TRIAL_VIDEO}`;
+  await mkdir(join(videoDir(ctx), dirname(TRIAL_VIDEO)), { recursive: true });
+  const render = await runCommand(ctx, "npx", ["--yes", cli, "render", `videos/${ctx.slug}`, "-o", output, "--quality", "draft", "--quiet"], ctx.timeoutMs);
+  if (render.code !== 0) return { ok: false, resultText: `Rendu de l'essai impossible (code ${render.code}) :\n${tail(render.output)}`, usage, escalation };
+  return { ok: true, resultText: summary, usage, escalation };
 }

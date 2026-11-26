@@ -1,0 +1,1 @@
+ALTER TYPE "public"."generation_step" ADD VALUE 'essai' BEFORE 'build';

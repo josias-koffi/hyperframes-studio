@@ -61,6 +61,7 @@ export class ConversationService {
         const raw = await read("CADRAGE.json");
         review.cadrage = raw ? parseJsonAnswer(raw, cadrageSchema).value : null;
       }
+      if (last.step === "essai" && (await read("essai/essai.mp4")) !== null) review.video = url("essai/essai.mp4", last.id);
       if (last.step === "build" && (await read("snapshots/contact-sheet.jpg")) !== null) review.image = url("snapshots/contact-sheet.jpg", last.id);
       if (last.step === "media") review.audio = audioClips(await read("audio_meta.json")).map((clip) => ({ ...clip, src: url(clip.path, last.id) }));
     }

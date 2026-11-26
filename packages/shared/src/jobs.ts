@@ -7,7 +7,7 @@ import { resolvedAiSchema } from "./agents";
  * waits for the user: approving moves to the next step, a comment resumes the
  * same session (`claude --resume`) on the same step.
  */
-export const GENERATION_STEPS = ["cadrage", "brief", "footage", "variables", "storyboard", "keyframes", "shots", "media", "build"] as const;
+export const GENERATION_STEPS = ["cadrage", "brief", "footage", "variables", "storyboard", "keyframes", "shots", "media", "essai", "build"] as const;
 export type GenerationStep = (typeof GENERATION_STEPS)[number];
 
 /**
@@ -18,12 +18,12 @@ export const SHOT_STEPS = ["keyframes", "shots"] as const satisfies readonly Gen
 export type ShotStep = (typeof SHOT_STEPS)[number];
 
 /** The steps an agent or a structured call runs: each has a model slot. */
-export const AGENT_STEPS = ["cadrage", "brief", "footage", "variables", "storyboard", "media", "build"] as const satisfies readonly Exclude<GenerationStep, ShotStep>[];
+export const AGENT_STEPS = ["cadrage", "brief", "footage", "variables", "storyboard", "media", "essai", "build"] as const satisfies readonly Exclude<GenerationStep, ShotStep>[];
 export type AgentStep = (typeof AGENT_STEPS)[number];
 
 export const isShotStep = (step: GenerationStep): step is ShotStep => (SHOT_STEPS as readonly GenerationStep[]).includes(step);
 
-export const CHECKPOINT_STEPS: readonly GenerationStep[] = ["cadrage", "footage", "variables", "storyboard", "keyframes", "shots", "build"];
+export const CHECKPOINT_STEPS: readonly GenerationStep[] = ["cadrage", "footage", "variables", "storyboard", "keyframes", "shots", "essai", "build"];
 
 export interface CreationShape {
   type: CreationType;
@@ -53,7 +53,7 @@ export function usesBlocks(creation: CreationShape): boolean {
  * Steps the blocks engine runs itself: structured calls (brief, variables, storyboard) and code (media, build). Only
  * an edit asked from the editor, and a custom scene, stay agent turns.
  */
-export const BLOCKS_STEPS: readonly GenerationStep[] = ["brief", "variables", "storyboard", "keyframes", "shots", "media", "build"];
+export const BLOCKS_STEPS: readonly GenerationStep[] = ["brief", "variables", "storyboard", "keyframes", "shots", "media", "essai", "build"];
 
 /**
  * Steps a création goes through: only a video made from uploaded footage analyses it, only a
@@ -66,6 +66,8 @@ export function stepsFor(creation: CreationShape): readonly GenerationStep[] {
     // Le cadrage du réalisateur : seulement pour une création lancée en une phrase depuis l'accueil.
     if (step === "cadrage") return creation.brief?.cadrage === true;
     if (step === "footage") return hasFootage(creation);
+    // L'essai d'abord : une vidéo lancée depuis l'accueil, assemblée en blocs, montre ~15 s avant la composition complète.
+    if (step === "essai") return type === "video" && creation.brief?.cadrage === true && usesBlocks(creation);
     if (step === "variables") return kind === "template" && type !== "realistic";
     if (isShotStep(step)) return type === "realistic";
     if (step === "media") return type === "video" || type === "realistic";

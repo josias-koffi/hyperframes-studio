@@ -27,6 +27,8 @@ export const STEP_SEGMENTS: Record<PipelineStep, string> = {
   keyframes: "keyframes",
   shots: "shots",
   media: "media",
+  // L'essai se regarde dans la conversation.
+  essai: "",
   build: "build",
   export: "exports",
   iterations: "iterations",

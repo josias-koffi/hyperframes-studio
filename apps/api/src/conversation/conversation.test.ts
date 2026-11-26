@@ -119,3 +119,14 @@ describe("carte du cadrage", () => {
     expect(out.composer).toBe("feedback");
   });
 });
+
+describe("carte de l'essai", () => {
+  it("montre la vidéo de l'essai, dans le fil et dans l'aperçu, avec la validation", () => {
+    const out = build({ jobs: [job({ step: "essai", status: "waiting_review", resultText: "Essai de 15 s." })], review: { video: "/api/creations/c1/files/essai/essai.mp4?v=j1" } });
+    const parts = components(out.items[1]);
+    expect(parts.find((c) => c.component === "VideoBlock")).toMatchObject({ src: "/api/creations/c1/files/essai/essai.mp4?v=j1" });
+    expect(parts.find((c) => c.id === "approve")).toMatchObject({ label: "C'est ça, produis la vidéo", action: { event: { name: "approve" } } });
+    expect(out.preview).toMatchObject({ kind: "video", caption: "L'essai, en qualité brouillon" });
+    expect(out.composer).toBe("feedback");
+  });
+});

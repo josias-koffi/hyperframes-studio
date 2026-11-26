@@ -9,6 +9,7 @@ export const MODEL_SLOT_META: Record<ModelSlot, { label: string; hint: string }>
   variables: { label: "Variables", hint: "Propose les variables d'un template." },
   storyboard: { label: "Storyboard", hint: "Écrit le script et découpe la vidéo en frames." },
   media: { label: "Voix et musique", hint: "Lance la voix off et la musique." },
+  essai: { label: "Essai", hint: "Réécrit le plan quand un retour est donné sur l'essai." },
   build: { label: "Build", hint: "Construit les compositions. Le plus exigeant." },
   edit: { label: "Édition", hint: "Les changements demandés depuis l'éditeur." },
   visual: { label: "Contrôle visuel", hint: "Relit la planche du build et corrige les textes ou les couleurs. Lit les images." },

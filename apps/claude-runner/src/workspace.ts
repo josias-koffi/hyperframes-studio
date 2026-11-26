@@ -165,6 +165,8 @@ export function stepOutputs(type: CreationType, step: GenerationStep): readonly 
   switch (step) {
     case "cadrage":
       return ["CADRAGE.json"];
+    case "essai":
+      return ["essai/essai.mp4"];
     case "brief":
       return ["BRIEF.md"];
     case "footage":
