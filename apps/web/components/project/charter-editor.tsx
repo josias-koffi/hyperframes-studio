@@ -153,7 +153,7 @@ export function CharterEditor({
                 </div>
               );
             })}
-            {colors.length < 8 && (
+            {colors.length < 10 && (
               <Button variant="outline" size="sm" onClick={() => setColors([...colors, { name: "", hex: "#ff5b2e", role: "" }])}>
                 <PlusIcon />
                 Ajouter une couleur

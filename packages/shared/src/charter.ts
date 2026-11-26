@@ -40,7 +40,7 @@ export const charterSuggestionSchema = z.object({
 });
 
 export const charterSchema = z.object({
-  colors: z.array(charterColorSchema).max(8).default([]),
+  colors: z.array(charterColorSchema).max(10).default([]),
   fonts: z.array(charterFontSchema).max(4).default([]),
   rules: z.array(charterRuleSchema).max(50).default([]),
   /** La voix off du client, pour un modèle de voix donné : elle ne vaut que si ce modèle est celui de la génération. */
