@@ -163,6 +163,8 @@ export function setCanvasSize(html: string, width: number, height: number): stri
 /** Files a step must leave in `videos/<slug>`: Claude can report success after a refused write. */
 export function stepOutputs(type: CreationType, step: GenerationStep): readonly string[] {
   switch (step) {
+    case "cadrage":
+      return ["CADRAGE.json"];
     case "brief":
       return ["BRIEF.md"];
     case "footage":

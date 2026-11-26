@@ -61,7 +61,7 @@ export function HomeComposer({
       setPending("C'est parti…");
       const creation = await clientApi<Creation>(`/projects/${projectId}/creations`, {
         method: "POST",
-        body: JSON.stringify({ name: nameFromPrompt(text), type, kind: "oneshot", aspect, brief: { message: text.trim(), language: "fr" } }),
+        body: JSON.stringify({ name: nameFromPrompt(text), type, kind: "oneshot", aspect, brief: { message: text.trim(), language: "fr", cadrage: true } }),
       });
       // Le mode simple ne demande pas de cliquer « Lancer » : la demande est faite, le brief démarre. S'il ne peut pas
       // démarrer (aucun modèle configuré…), la création existe : on l'ouvre quand même, avec la raison.

@@ -93,3 +93,29 @@ describe("audioClips", () => {
     expect(audioClips("{pas du json")).toEqual([]);
   });
 });
+
+describe("carte du cadrage", () => {
+  const cadrage = {
+    intro: "Un teaser pour lancer l'app.",
+    understood: { title: "Teaser Nova", audience: "Citadins", message: "Une app pour tout", tone: "Direct" },
+    questions: [{ key: "voix", label: "Voix off ?", options: ["Oui", "Non"], recommended: "Non" }],
+    styles: [
+      { family: "neutral", name: "Aplats", pitch: "Des couleurs franches." },
+      { family: "editorial", name: "Magazine", pitch: "Papier et italiques." },
+    ],
+  };
+
+  it("pose les questions, propose les directions et préremplit les choix conseillés", () => {
+    const out = build({ jobs: [job({ step: "cadrage", status: "waiting_review" })], review: { cadrage } });
+    const item = out.items[1];
+    const parts = components(item);
+    expect(parts.find((c) => c.component === "QuestionChips")).toMatchObject({ id: "q_voix", value: { "@path": "/answers/voix" } });
+    expect(parts.find((c) => c.component === "StylePicker")).toMatchObject({ value: { "@path": "/family" } });
+    expect(parts.find((c) => c.id === "go")).toMatchObject({
+      action: { event: { name: "approve", context: { family: { "@path": "/family" }, a_voix: { "@path": "/answers/voix" } } } },
+    });
+    const data = item.kind === "agent" ? item.messages.find((m) => m.updateDataModel) : undefined;
+    expect(data?.updateDataModel).toMatchObject({ value: { answers: { voix: "Non" }, family: "neutral" } });
+    expect(out.composer).toBe("feedback");
+  });
+});

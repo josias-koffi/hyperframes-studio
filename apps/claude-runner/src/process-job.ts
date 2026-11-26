@@ -22,6 +22,7 @@ import { and, eq, isNull, or } from "drizzle-orm";
 import { agentEnv } from "./agent-env";
 import type { AgentRunner, AgentTurnResult } from "./agents/types";
 import { runBlocksStep, runCommand } from "./blocks";
+import { runCadrage } from "./cadrage";
 import { grantedDirs, grantedDirsNote, stringsOf } from "./granted-dirs";
 import { addUsage, type ChatTransport, type Escalation } from "./structured";
 import type { RunnerConfig } from "./config";
@@ -211,7 +212,31 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     const slots = slotModelsFor(job);
     let result: AgentTurnResult;
     let escalation: Escalation | undefined;
-    if (usesBlocks(creation) && BLOCKS_STEPS.includes(job.step) && job.mode !== "edit") {
+    if (job.step === "cadrage") {
+      // Le réalisateur cadre la demande : un appel structuré, quel que soit le moteur, puis CADRAGE.json à relire.
+      const onClaudeCode = agent.backend === "claude-code";
+      if (onClaudeCode && !deps.claudeChat) {
+        const text = "Le cadrage ne trouve pas la commande claude sur ce poste : installe Claude Code et connecte-le, ou passe sur OpenCode.";
+        await report.event({ kind: "log", level: "error", text });
+        await report.status("failed", { resultText: text, backend: agent.backend, model: agent.model });
+        return;
+      }
+      const cadrage = await runCadrage(
+        {
+          openrouter: media ? { baseUrl: media.baseUrl, token: media.token } : null,
+          chat: onClaudeCode ? deps.claudeChat : undefined,
+          timeoutMs: config.timeoutMs,
+          onEvent: (event) => report.event(event),
+          videoDir: join(config.workspaceDir, "videos", job.slug),
+          model: agent.model,
+          escalationModel: slots.escalation,
+        },
+        { campaign, brief: creation.brief, type: creation.type, format: `${creation.width ?? 1080}×${creation.height ?? 1920}` },
+      );
+      result = { ok: cadrage.ok, sessionId: null, resultText: cadrage.resultText, usage: cadrage.usage, costUsd: cadrage.costUsd };
+      escalation = cadrage.escalation;
+      if (!cadrage.ok) await report.event({ kind: "log", level: "error", text: cadrage.resultText });
+    } else if (usesBlocks(creation) && BLOCKS_STEPS.includes(job.step) && job.mode !== "edit") {
       // The blocks engine: structured calls and code, no agent turn and no session, but for a custom scene. On Claude
       // Code its calls go through `claude -p`, on OpenCode to OpenRouter through the job's proxy token.
       const onClaudeCode = agent.backend === "claude-code";

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { clientApi } from "@/lib/api";
+import { approveBody } from "@/lib/approve-body";
 import { cn } from "@/lib/utils";
 import { ConversationContext, studioCatalog } from "./catalog";
 
@@ -67,7 +68,7 @@ export function ConversationView({ creationId }: { creationId: string }) {
       if (name === "open" && typeof context.href === "string") return router.push(context.href);
       if (name !== "approve" && name !== "generate") return;
       try {
-        await clientApi(`/creations/${creationId}/${name}`, { method: "POST", body: name === "approve" ? "{}" : undefined });
+        await clientApi(`/creations/${creationId}/${name}`, { method: "POST", body: name === "approve" ? JSON.stringify(approveBody(context)) : undefined });
         await refresh();
       } catch (error) {
         toast.error((error as Error).message);

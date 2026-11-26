@@ -12,6 +12,8 @@ export type Component = Record<string, unknown> & { id: string; component: strin
 /** Une action renvoyée par l'interface : son nom et ses paramètres. */
 export type StudioAction = "approve" | "generate" | "open";
 const event = (name: StudioAction, context: Record<string, unknown> = {}) => ({ event: { name, context } });
+/** Une valeur lue dans le modèle de données de la surface au moment du clic. */
+export const bound = (path: string) => ({ "@path": path });
 
 /** Une surface complète : création, composants, et son modèle de données s'il y en a un. */
 export function surface(surfaceId: string, components: Component[], dataModel?: Record<string, unknown>): A2uiMessage[] {
@@ -36,6 +38,22 @@ export const ui = {
   live: (id: string, jobId: string, label: string): Component => ({ id, component: "LiveJob", jobId, label }),
   /** Une rangée de boutons. */
   actions: (id: string, children: string[]): Component => ({ id, component: "ActionRow", children }),
+  /** Une question à cliquer : sa réponse s'écrit dans le modèle de données, à `path`. */
+  question: (id: string, label: string, options: string[], recommended: string, path: string): Component => ({
+    id,
+    component: "QuestionChips",
+    label,
+    options,
+    recommended,
+    value: { "@path": path },
+  }),
+  /** Les directions visuelles ; le choix s'écrit à `path`. */
+  styles: (id: string, styles: { family: string; name: string; pitch: string }[], path: string): Component => ({
+    id,
+    component: "StylePicker",
+    styles,
+    value: { "@path": path },
+  }),
   button: (id: string, label: string, action: StudioAction, context: Record<string, unknown> = {}, tone: "primary" | "secondary" = "primary"): Component => ({
     id,
     component: "ActionButton",

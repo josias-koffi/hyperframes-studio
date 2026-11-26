@@ -10,6 +10,7 @@ import {
   ImageIcon,
   ImagePlayIcon,
   LayersIcon,
+  MessagesSquareIcon,
   ClapperboardIcon,
   CameraIcon,
   type LucideIcon,
@@ -26,6 +27,7 @@ import {
 import type { PipelineStep } from "@/lib/creation-state";
 
 export const STEP_LABELS: Record<GenerationStep, string> = {
+  cadrage: "Cadrage",
   brief: "Brief",
   footage: "Analyse des rushs",
   variables: "Variables",
@@ -38,6 +40,12 @@ export const STEP_LABELS: Record<GenerationStep, string> = {
 
 /** The stops of the pipeline as the stepper shows them, with what happens at each. */
 export const PIPELINE: Record<PipelineStep, { label: string; icon: LucideIcon; doing: string; hint: string }> = {
+  cadrage: {
+    label: "Cadrage",
+    icon: MessagesSquareIcon,
+    doing: "Claude cadre ta demande",
+    hint: "Ce que Claude a compris, quelques questions à cliquer et trois directions visuelles, avant le brief.",
+  },
   brief: {
     label: "Brief",
     icon: FileTextIcon,

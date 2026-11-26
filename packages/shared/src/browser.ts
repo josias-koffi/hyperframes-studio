@@ -3,6 +3,7 @@ export * from "./agents";
 export * from "./ai-preferences";
 export * from "./block-preview";
 export * from "./brief-doc";
+export * from "./cadrage";
 export * from "./claude-events";
 export * from "./creations";
 export * from "./jobs";

@@ -1,8 +1,9 @@
-import type { GenerationStep, JobStatus } from "@studio/shared";
-import { surface, ui, type A2uiMessage, type Component } from "./studio-ui";
+import type { Cadrage, GenerationStep, JobStatus } from "@studio/shared";
+import { bound, surface, ui, type A2uiMessage, type Component } from "./studio-ui";
 
 /** Ce que la conversation montre de chaque étape. */
 const STEP_LABEL: Record<GenerationStep, string> = {
+  cadrage: "Le cadrage",
   brief: "Le brief",
   footage: "L'analyse des rushs",
   variables: "Les variables",
@@ -14,6 +15,7 @@ const STEP_LABEL: Record<GenerationStep, string> = {
 };
 /** « validé », accordé à l'étape. */
 const VALIDATED: Record<GenerationStep, string> = {
+  cadrage: "validé",
   brief: "validé",
   footage: "validée",
   variables: "validées",
@@ -24,6 +26,7 @@ const VALIDATED: Record<GenerationStep, string> = {
   build: "validée",
 };
 const DOING: Record<GenerationStep, string> = {
+  cadrage: "Je lis ta demande et je prépare quelques questions",
   brief: "Je rédige le brief à partir de ta demande",
   footage: "J'analyse la vidéo source",
   variables: "Je repère ce qui changera d'une version à l'autre",
@@ -46,6 +49,8 @@ export type ConversationJob = {
 
 /** Les contenus d'une étape relue, lus dans le dossier de la création. */
 export type StepFiles = {
+  /** Le cadrage du réalisateur (`CADRAGE.json`), à relire. */
+  cadrage?: Cadrage | null;
   markdown?: string | null;
   image?: string | null;
   audio?: { src: string; label: string }[];
@@ -76,6 +81,7 @@ export type Conversation = {
 };
 
 const SEGMENT: Record<GenerationStep, string> = {
+  cadrage: "",
   brief: "brief",
   footage: "footage",
   variables: "variables",
@@ -100,7 +106,8 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
   const message = typeof creation.brief.message === "string" ? creation.brief.message.trim() : "";
   if (message) items.push({ kind: "user", id: "request", text: message, at: creation.createdAt });
 
-  const agent = (id: string, components: Component[], at: string) => items.push({ kind: "agent", id, surfaceId: id, messages: surface(id, components), at });
+  const agent = (id: string, components: Component[], at: string, data?: Record<string, unknown>) =>
+    items.push({ kind: "agent", id, surfaceId: id, messages: surface(id, components, data), at });
   const claudeJobs = jobs.filter((job) => job.kind === "claude" && job.status !== "cancelled");
   const last = claudeJobs.at(-1);
 
@@ -111,10 +118,13 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
     if (job.feedback) items.push({ kind: "user", id: `fb_${job.id}`, text: job.feedback, at: job.createdAt });
     const surfaceId = `job_${job.id}`;
     const label = STEP_LABEL[job.step];
-    const detail = ui.button("detail", "Voir le détail", "open", { href: `${base}/${SEGMENT[job.step]}` }, "secondary");
+    const detail = ui.button("detail", "Voir le détail", "open", { href: SEGMENT[job.step] ? `${base}/${SEGMENT[job.step]}` : base }, "secondary");
 
     if (job.status === "queued" || job.status === "running") {
       agent(surfaceId, [ui.card("root", `${DOING[job.step]}…`, ["live"]), ui.live("live", job.id, label)], job.createdAt);
+    } else if (job.status === "waiting_review" && job === last && job.step === "cadrage" && review.cadrage) {
+      const { components, data } = cadrageCard(review.cadrage);
+      agent(surfaceId, components, job.createdAt, data);
     } else if (job.status === "waiting_review" && job === last) {
       const blocks: Component[] = [];
       if (review.markdown) blocks.push(ui.markdown("content", clip(review.markdown)));
@@ -192,4 +202,28 @@ export function buildConversation({ creation, jobs, review, render }: Conversati
       ? { kind: "image", src: review.image, caption: "Planche de la composition, à relire" }
       : null;
   return { items, composer, liveJobId: live?.id ?? null, preview };
+}
+
+/**
+ * La carte du cadrage : ce que le réalisateur a compris, ses questions (réponse conseillée cochée) et ses directions
+ * (la première choisie). « C'est parti » renvoie le tout : chaque réponse sous `a_<clé>`, la direction sous `family`.
+ */
+export function cadrageCard(cadrage: Cadrage): { components: Component[]; data: Record<string, unknown> } {
+  const { understood } = cadrage;
+  const summary = [`**${understood.title}**`, "", `- Pour qui : ${understood.audience}`, `- Message : ${understood.message}`, `- Ton : ${understood.tone}`].join("\n");
+  const questions = cadrage.questions.map((q) => ui.question(`q_${q.key}`, q.label, q.options, q.recommended, `/answers/${q.key}`));
+  const context: Record<string, unknown> = { family: bound("/family") };
+  for (const q of cadrage.questions) context[`a_${q.key}`] = bound(`/answers/${q.key}`);
+  const components: Component[] = [
+    ui.card("root", cadrage.intro, ["understood", ...questions.map((q) => q.id), "styles", "row"]),
+    ui.markdown("understood", summary),
+    ...questions,
+    ui.styles("styles", cadrage.styles, "/family"),
+    ui.actions("row", ["go"]),
+    ui.button("go", "C'est parti", "approve", context),
+  ];
+  return {
+    components,
+    data: { answers: Object.fromEntries(cadrage.questions.map((q) => [q.key, q.recommended])), family: cadrage.styles[0]?.family ?? "" },
+  };
 }

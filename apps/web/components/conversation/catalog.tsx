@@ -12,6 +12,7 @@ import { z } from "zod3";
 import { Markdown } from "@/components/project/markdown";
 import { Button } from "@/components/ui/button";
 import type { JobStreamMessage } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export const STUDIO_CATALOG_ID = "https://studio.local/catalogs/studio/v1.json";
 
@@ -107,6 +108,72 @@ const LiveJob = createComponentImplementation(
   },
 );
 
+/** Une question du réalisateur : des réponses à cliquer, la conseillée signalée ; le choix s'écrit dans le modèle. */
+const QuestionChips = createComponentImplementation(
+  {
+    name: "QuestionChips",
+    schema: z.object({ label: S.DynamicString, options: z.array(z.string()), recommended: z.string().optional(), value: S.DynamicString }),
+  },
+  ({ props }) => (
+    <div className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
+      <p className="text-[12.5px] text-muted-foreground">{props.label}</p>
+      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={props.label}>
+        {props.options.map((option: string) => (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={props.value === option}
+            onClick={() => props.setValue(option)}
+            className={cn(
+              "flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors",
+              props.value === option ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option}
+            {option === props.recommended && <span className={cn("text-[10.5px] font-semibold", props.value === option ? "text-rec-foreground/80" : "text-rec")}>conseillé</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  ),
+);
+
+/** Les directions visuelles proposées ; la choisie est encadrée. */
+const StylePicker = createComponentImplementation(
+  {
+    name: "StylePicker",
+    schema: z.object({ styles: z.array(z.object({ family: z.string(), name: z.string(), pitch: z.string() })), value: S.DynamicString }),
+  },
+  ({ props }) => (
+    <div className="space-y-2 border-t pt-3">
+      <p className="text-[12.5px] text-muted-foreground">Quelle direction te parle ?</p>
+      <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Direction visuelle">
+        {props.styles.map((style: { family: string; name: string; pitch: string }, index: number) => (
+          <button
+            key={style.family}
+            type="button"
+            role="radio"
+            aria-checked={props.value === style.family}
+            onClick={() => props.setValue(style.family)}
+            className={cn(
+              "rounded-xl border-[1.5px] bg-card p-1.5 text-left transition-shadow",
+              props.value === style.family ? "border-primary shadow-raised" : "hover:border-input",
+            )}
+          >
+            <span className={cn("block aspect-[16/10] rounded-lg", STYLE_TONES[index % STYLE_TONES.length])} />
+            <span className="block px-1 pt-2 text-[13px] font-semibold">{style.name}</span>
+            <span className="block px-1 pb-1 text-[11.5px] leading-snug text-muted-foreground">{style.pitch}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  ),
+);
+
+/** Des vignettes de couleur pour distinguer les directions, en attendant leurs aperçus réels. */
+const STYLE_TONES = ["bg-linear-to-br from-amber-100 to-amber-300", "bg-linear-to-br from-emerald-900 to-emerald-400", "bg-linear-to-br from-violet-300 to-indigo-900"];
+
 const ActionRow = createComponentImplementation(
   { name: "ActionRow", schema: z.object({ children: S.ChildList }) },
   ({ props, buildChild }) => (
@@ -135,6 +202,8 @@ export const studioCatalog = new Catalog(STUDIO_CATALOG_ID, "1.0", [
   VideoBlock,
   AudioBlock,
   LiveJob,
+  QuestionChips,
+  StylePicker,
   ActionRow,
   ActionButton,
 ]);

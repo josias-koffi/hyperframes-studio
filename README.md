@@ -25,6 +25,10 @@ fenêtre Electron ──▶ web (Next.js + shadcn) ──/api relais──▶ co
   - `image` : une composition d'une seconde capturée à 0.5 s, livrée en PNG.
   Les formats (9:16, 4:5, 1:1, 16:9) sont dans `packages/shared/src/creations.ts`. Le runner taille le canvas à la
   création du dossier (`setCanvasSize`) et chaque prompt reçoit le format de sa création (`prompts/partials/<type>.md`).
+- **Cadrage du réalisateur** : une création lancée en une phrase depuis l'accueil (`brief.cadrage: true`) commence par
+  l'étape `cadrage`, un appel structuré (`apps/claude-runner/src/cadrage.ts`) qui écrit `CADRAGE.json` : ce que Claude a
+  compris, au plus trois questions à cliquer, des directions visuelles parmi les familles de blocs. La conversation en
+  fait une carte ; « C'est parti » met les réponses et la famille dans le brief (moteur blocs) et lance le brief.
 - **Génération par étapes** (cadrage conservé) : `brief → (variables ✓) → storyboard ✓ → media → build ✓` pour une
   vidéo, sans `media` pour un carrousel (le storyboard y est le plan des slides), `brief → (variables ✓) → build ✓`
   pour une image (`stepsFor` dans `packages/shared/src/jobs.ts`). Chaque étape est un tour

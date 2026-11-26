@@ -127,6 +127,13 @@
       "when": 1794353328870,
       "tag": "0017_lazy_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795687245487,
+      "tag": "0018_tense_lorna_dane",
+      "breakpoints": true
     }
   ]
 }

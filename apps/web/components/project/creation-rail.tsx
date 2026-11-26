@@ -71,7 +71,7 @@ export function CreationRail({
       </RailLink>
       <p className="mt-3 mb-1 hidden px-3 text-xs font-medium text-muted-foreground lg:block">Étapes</p>
       {steps.map(({ step, state }, index) => {
-        const href = `${base}/${STEP_SEGMENTS[step]}`;
+        const href = STEP_SEGMENTS[step] ? `${base}/${STEP_SEGMENTS[step]}` : base;
         const meta = stepMeta(step, type);
         const Icon = meta.icon;
         return (

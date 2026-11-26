@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { Inject, Injectable } from "@nestjs/common";
 import { renders, type Database } from "@studio/db";
-import { resolveWorkspaceDir, type GenerationStep } from "@studio/shared";
+import { cadrageSchema, parseJsonAnswer, resolveWorkspaceDir, type GenerationStep } from "@studio/shared";
 import type { Storage } from "@studio/storage";
 import { and, eq, isNull } from "drizzle-orm";
 import { CreationsService } from "../creations/creations.service";
@@ -56,6 +56,10 @@ export class ConversationService {
       for (const path of MARKDOWN[last.step] ?? []) {
         review.markdown = await read(path);
         if (review.markdown) break;
+      }
+      if (last.step === "cadrage") {
+        const raw = await read("CADRAGE.json");
+        review.cadrage = raw ? parseJsonAnswer(raw, cadrageSchema).value : null;
       }
       if (last.step === "build" && (await read("snapshots/contact-sheet.jpg")) !== null) review.image = url("snapshots/contact-sheet.jpg", last.id);
       if (last.step === "media") review.audio = audioClips(await read("audio_meta.json")).map((clip) => ({ ...clip, src: url(clip.path, last.id) }));

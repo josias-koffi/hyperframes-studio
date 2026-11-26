@@ -3,6 +3,7 @@ import type { AiModel } from "@/lib/api";
 
 /** Every slot a model is chosen for, in pipeline order, with what the model does there. */
 export const MODEL_SLOT_META: Record<ModelSlot, { label: string; hint: string }> = {
+  cadrage: { label: "Cadrage", hint: "Le réalisateur : questions et directions avant le brief." },
   brief: { label: "Brief", hint: "Reformule la demande dans BRIEF.md." },
   footage: { label: "Analyse des rushs", hint: "Lit la vidéo fournie et repère les plans." },
   variables: { label: "Variables", hint: "Propose les variables d'un template." },

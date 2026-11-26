@@ -1,9 +1,12 @@
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { assets, creations, iterations, jobs, projects, renders, type Database } from "@studio/db";
 import {
   allowedFormats,
+  briefWithCadrage,
+  cadrageSchema,
+  parseJsonAnswer,
   defaultVariableValues,
   deliverableFor,
   nextStep,
@@ -234,9 +237,19 @@ export class CreationsService {
    * Checkpoint approved: the next step starts. After the build, a one-shot création gets its deliverable
    * (video, image or carousel); a template gets its first iteration, rendered with the declared defaults.
    */
-  async approve(id: string, { confirmBudget }: ApproveBody = {}) {
-    const creation = await this.get(id);
+  async approve(id: string, { confirmBudget, cadrage: choice }: ApproveBody = {}) {
+    let creation = await this.get(id);
     const reviewed = await this.reviewedJob(id);
+    if (reviewed.step === "cadrage") {
+      // Le cadrage validé : les réponses et la direction choisies entrent dans le brief, que l'étape suivante lit.
+      if (!choice) throw new BadRequestException("Choisis une direction pour continuer.");
+      const raw = await readFile(join(resolveWorkspaceDir(), "videos", creation.slug, "CADRAGE.json"), "utf8").catch(() => null);
+      const cadrage = raw ? parseJsonAnswer(raw, cadrageSchema).value : null;
+      if (cadrage && !cadrage.styles.some((style) => style.family === choice.family)) throw new BadRequestException(`Direction « ${choice.family} » non proposée.`);
+      const brief = briefWithCadrage(creation.brief as Record<string, unknown>, cadrage, choice);
+      await this.setCreation(id, { brief });
+      creation = { ...creation, brief };
+    }
     if (reviewed.step === "variables") {
       const { proposed, errors } = await readCreationVariables(resolveWorkspaceDir(), creation.slug);
       if (errors.length > 0) throw new BadRequestException(errors.join(" ; "));
