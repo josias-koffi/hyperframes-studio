@@ -1,3 +1,4 @@
+import { charterSchema } from "@studio/shared";
 import { z } from "zod";
 
 export const createProjectSchema = z.object({
@@ -8,5 +9,6 @@ export const createProjectSchema = z.object({
 });
 export type CreateProject = z.infer<typeof createProjectSchema>;
 
-export const updateProjectSchema = createProjectSchema.partial();
+/** The charter is saved whole: the page sends it back with every change. */
+export const updateProjectSchema = createProjectSchema.partial().extend({ charter: charterSchema.optional() });
 export type UpdateProject = z.infer<typeof updateProjectSchema>;

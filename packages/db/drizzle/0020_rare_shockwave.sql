@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "charter" jsonb DEFAULT '{}'::jsonb NOT NULL;

@@ -3,6 +3,7 @@ import type {
   AiModelKind,
   ModelCapability,
   AiPreferences,
+  Charter,
   CompositionVariable,
   CreationKind,
   CreationType,
@@ -19,6 +20,8 @@ export type Project = {
   name: string;
   brandId: string | null;
   context: string;
+  /** Couleurs, polices, règles, voix et logo : ajoutés au contexte dans tout ce que Claude lit. */
+  charter: Charter;
   createdAt: string;
   updatedAt: string;
 };

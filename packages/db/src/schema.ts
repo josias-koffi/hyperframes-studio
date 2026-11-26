@@ -8,6 +8,7 @@ import {
   RENDER_FORMATS,
   type StoredAiPreferences,
   type ModelCapability,
+  type Charter,
 } from "@studio/shared";
 import {
   bigint,
@@ -96,6 +97,8 @@ export const projects = pgTable(
     brandId: uuid("brand_id").references(() => brands.id, { onDelete: "set null" }),
     /** Campaign context shared by every création of the project (audience, tone, offer…). */
     context: text("context").notNull().default(""),
+    /** The client's charter (colours, fonts, rules, voice, logo): see `@studio/shared` charter.ts. */
+    charter: jsonb("charter").$type<Partial<Charter>>().notNull().default({}),
     ...timestamps,
   },
   (t) => [index("projects_owner_idx").on(t.ownerId, t.updatedAt)],

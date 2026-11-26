@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { assets, createJobReporter, creations, jobs, projects, type Database, type Publish } from "@studio/db";
 import {
   BLOCKS_STEPS,
+  charterVoice,
+  clientContext,
+  parseCharter,
   CHECKPOINT_STEPS,
   isShotStep,
   REALISTIC_BUDGET_EUR,
@@ -174,7 +177,11 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     await syncAssets(deps, project.id, creation.id, job.slug);
     // The supplied images go to fal as references only when the user said so when creating the realistic video.
     const references = creation.brief.referenceConsent === true;
-    await writeStudioEnv(config.workspaceDir, job.slug, job.ai?.media, media ?? undefined, {
+    // La voix de la charte du client passe avant celle des réglages, quand elle est faite pour le même modèle.
+    const charter = parseCharter(project.charter);
+    const voice = charterVoice(charter, job.ai?.media.ttsModel);
+    const mediaChoice = job.ai?.media && voice ? { ...job.ai.media, ttsVoice: voice } : job.ai?.media;
+    await writeStudioEnv(config.workspaceDir, job.slug, mediaChoice, media ?? undefined, {
       prices: job.ai?.prices,
       references,
       budgetUsd: creation.type === "realistic" ? (job.ai?.media.budgetEur ?? REALISTIC_BUDGET_EUR) * USD_PER_EUR : undefined,
@@ -192,7 +199,8 @@ export async function processClaudeJob(job: ClaudeJob, deps: ProcessDeps): Promi
     }
 
     if (job.mode === "edit") await commitCheckpoint(config.workspaceDir, job.slug, `${job.slug}: édition manuelle`);
-    const campaign = [project.name, project.context.trim()].filter(Boolean).join("\n\n");
+    // Le client tel que Claude le lit partout : nom, contexte, puis sa charte (couleurs, polices, logo, règles).
+    const campaign = clientContext(project);
 
     // Only what the person typed opens a folder: the brief, the project, and every comment on this création, so a
     // folder named in one comment stays open for the next.

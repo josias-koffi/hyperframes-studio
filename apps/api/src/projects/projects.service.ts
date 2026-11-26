@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { assets, creations, projects, type Database } from "@studio/db";
-import { CREATION_TYPES, type CreationType } from "@studio/shared";
+import { CREATION_TYPES, parseCharter, type CreationType } from "@studio/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { currentUserId } from "../auth/request-context";
 import { CreationsService } from "../creations/creations.service";
@@ -36,7 +36,7 @@ export class ProjectsService {
       .map((row) => {
         const own = items.filter((item) => item.projectId === row.id);
         const activity = Math.max(row.updatedAt.getTime(), ...own.map((item) => item.updatedAt.getTime()));
-        return { ...row, ...summarize(own), activityAt: new Date(activity) };
+        return { ...row, charter: parseCharter(row.charter), ...summarize(own), activityAt: new Date(activity) };
       })
       .sort((a, b) => b.activityAt.getTime() - a.activityAt.getTime());
   }
@@ -48,7 +48,7 @@ export class ProjectsService {
       .from(projects)
       .where(and(eq(projects.id, id), eq(projects.ownerId, currentUserId())));
     if (!row) throw new NotFoundException("project not found");
-    return row;
+    return { ...row, charter: parseCharter(row.charter) };
   }
 
   async create(input: CreateProject) {
@@ -59,7 +59,7 @@ export class ProjectsService {
   async update(id: string, input: UpdateProject) {
     await this.get(id);
     const [row] = await this.db.update(projects).set({ ...input, updatedAt: new Date() }).where(eq(projects.id, id)).returning();
-    return row;
+    return { ...row, charter: parseCharter(row.charter) };
   }
 
   /** Removes the project with every création, render, asset and folder. Refused while Claude works on one. */
